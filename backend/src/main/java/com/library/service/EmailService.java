@@ -37,7 +37,7 @@ public class EmailService {
                     <p><strong>Vai trò:</strong> %s</p>
                     <p>Bây giờ bạn có thể dễ dàng tra cứu hàng ngàn đầu sách, mượn sách trực tuyến và nhận sự trợ giúp từ Trợ lý Thư viện AI.</p>
                     <div style='text-align: center; margin-top: 24px;'>
-                        <a href='http://localhost:5173' style='background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;'>Truy Cập Thư Viện Ngay</a>
+                        <a href='https://sanhoantien.click' style='background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;'>Truy Cập Thư Viện Ngay</a>
                     </div>
                 </div>
                 """.formatted(user.getFullName(), user.getEmail(), user.getRole().name());
@@ -78,7 +78,7 @@ public class EmailService {
                     <p style='color: #dc2626; font-weight: bold;'>Số tiền phạt hiện tại: %,.0f VNĐ (5.000 VNĐ / ngày trễ hạn).</p>
                     <p>Vui lòng mang sách đến quầy thủ thư hoặc truy cập cổng thanh toán trực tuyến VNPay để hoàn tất phí phạt và gia hạn.</p>
                     <div style='text-align: center; margin-top: 24px;'>
-                        <a href='http://localhost:5173/my-borrowings' style='background-color: #ef4444; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;'>Kiểm Tra & Thanh Toán Ngay</a>
+                        <a href='https://sanhoantien.click/my-borrowings' style='background-color: #ef4444; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;'>Kiểm Tra & Thanh Toán Ngay</a>
                     </div>
                 </div>
                 """.formatted(record.getUser().getFullName(), record.getBook().getTitle(), record.getBorrowCode(), 

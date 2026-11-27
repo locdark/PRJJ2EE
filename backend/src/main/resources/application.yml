@@ -62,7 +62,7 @@ app:
     tmn-code: 2QXUI4B4
     hash-secret: AXYZBOPQRETUVWXKLMN1234567890ABC
     pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
-    return-url: http://localhost:5173/payment-return
+    return-url: ${VNPAY_RETURN_URL:https://sanhoantien.click/payment-return}
     api-url: https://sandbox.vnpayment.vn/merchant_webapi/api/transaction
   sepay:
     account-number: ${SEPAY_ACCOUNT_NUMBER:49431072004}
