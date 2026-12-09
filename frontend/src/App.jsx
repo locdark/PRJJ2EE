@@ -854,6 +854,11 @@ export default function App() {
       <AiChatbotModal
         isOpen={aiModalOpen}
         onClose={() => setAiModalOpen(false)}
+        user={user}
+        onRequireLogin={() => {
+          setAiModalOpen(false);
+          setAuthModalOpen(true);
+        }}
         onSelectBook={(b) => setSelectedBookForDetail(b)}
         onBorrowClick={(b) => {
           setAiModalOpen(false);

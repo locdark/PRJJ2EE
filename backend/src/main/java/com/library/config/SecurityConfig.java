@@ -72,7 +72,6 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/google",
                                 "/api/auth/facebook",
-                                "/api/ai/chat",
                                 "/api/sepay/webhook",
                                 "/api/vnpay/payment-return",
                                 "/graphql",

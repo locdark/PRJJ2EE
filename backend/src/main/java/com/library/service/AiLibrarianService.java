@@ -6,6 +6,7 @@ import com.library.dto.AiResponseDto;
 import com.library.entity.Book;
 import com.library.entity.BorrowRecord;
 import com.library.entity.Category;
+import com.library.entity.Role;
 import com.library.entity.SystemSetting;
 import com.library.entity.User;
 import com.library.repository.BookRepository;
@@ -14,6 +15,7 @@ import com.library.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -24,7 +26,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -72,7 +77,64 @@ public class AiLibrarianService {
             "gemini-2.5-flash"
     );
 
+    // Tier-1 Intents handled 100% locally with live DB (0 LLM tokens!)
+    private static final Set<String> LOCAL_ZERO_TOKEN_INTENTS = Set.of(
+            "GREETING", "MY_ORDER", "BUY_POLICY", "OVERDUE_RENEW", "RETURN_DAMAGE", "SEPAY_ISSUE", "ACCOUNT_HELP"
+    );
+
+    // 30-minute TTL response cache for general non-personal product questions
+    private static final long CACHE_TTL_MS = 30L * 60L * 1000L;
+    private static final int MAX_CACHE_ENTRIES = 250;
+    private final ConcurrentHashMap<String, CachedReply> responseCache = new ConcurrentHashMap<>();
+
+    // Per-user LLM rate limits to prevent key-burning spam
+    private final ConcurrentHashMap<Long, UserQuotaWindow> userQuotaMap = new ConcurrentHashMap<>();
+    private final AtomicInteger keyRotationCounter = new AtomicInteger(0);
+
+    private record CachedReply(String reply, long expiresAt) {}
+
+    private static class UserQuotaWindow {
+        LocalDate day = LocalDate.now();
+        int dailyCount = 0;
+        long minuteWindowStart = System.currentTimeMillis();
+        int minuteCount = 0;
+    }
+
+    private synchronized boolean tryConsumeLlmQuota(User user) {
+        if (user == null || user.getId() == null) return false;
+        boolean isStaff = user.getRole() != null && user.getRole() != Role.ROLE_READER;
+        int maxPerMinute = isStaff ? 20 : 6;
+        int maxPerDay = isStaff ? 120 : 25;
+
+        UserQuotaWindow w = userQuotaMap.computeIfAbsent(user.getId(), k -> new UserQuotaWindow());
+        LocalDate today = LocalDate.now();
+        if (!today.equals(w.day)) {
+            w.day = today;
+            w.dailyCount = 0;
+        }
+        long now = System.currentTimeMillis();
+        if (now - w.minuteWindowStart >= 60_000L) {
+            w.minuteWindowStart = now;
+            w.minuteCount = 0;
+        }
+        if (w.minuteCount >= maxPerMinute || w.dailyCount >= maxPerDay) {
+            return false;
+        }
+        w.minuteCount++;
+        w.dailyCount++;
+        return true;
+    }
+
     public AiResponseDto chatWithAi(String userMessage) {
+        User currentUser = null;
+        try {
+            currentUser = authService.getCurrentUser();
+        } catch (Exception ignored) {
+        }
+        if (currentUser == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập tài khoản để trò chuyện cùng Trợ lý AI!");
+        }
+
         String rawMessage = userMessage != null ? userMessage.trim() : "";
         String query = rawMessage.toLowerCase(Locale.ROOT);
 
@@ -87,30 +149,52 @@ public class AiLibrarianService {
 
         // 2. Live store settings & personal borrow records (strictly for the logged-in user only)
         SystemSetting settings = systemSettingService.getSettings();
-        User currentUser = null;
-        List<BorrowRecord> myRecords = List.of();
-        try {
-            currentUser = authService.getCurrentUser();
-            if (currentUser != null) {
-                myRecords = borrowRecordRepository.findByUserIdOrderByBorrowDateDesc(currentUser.getId());
-            }
-        } catch (Exception ignored) {
+        List<BorrowRecord> myRecords = borrowRecordRepository.findByUserIdOrderByBorrowDateDesc(currentUser.getId());
+        List<Book> booksToShow = pickBooksToDisplay(intent, matchedBooks, topCatalogBooks);
+
+        // 3. TIER-1 ZERO-TOKEN FAST PATH: Greetings, personal order lookup & fixed store FAQs answered directly from live DB
+        if (LOCAL_ZERO_TOKEN_INTENTS.contains(intent)) {
+            String instantReply = buildSmartFallbackReply(
+                    rawMessage, intent, matchedBooks, topCatalogBooks, settings, currentUser, myRecords
+            );
+            return AiResponseDto.builder()
+                    .reply(instantReply)
+                    .recommendedBooks(booksToShow)
+                    .suggestedTopics(suggestedTopics)
+                    .build();
+        }
+
+        // 4. TIER-2 RESPONSE CACHE (30-min TTL) for repeated general product questions -> 0 tokens!
+        String cacheKey = query.replaceAll("\\s+", " ").trim();
+        CachedReply cached = responseCache.get(cacheKey);
+        if (cached != null && cached.expiresAt() > System.currentTimeMillis()) {
+            log.info("AI served from 30m cache (0 tokens) for query: {}", cacheKey);
+            return AiResponseDto.builder()
+                    .reply(cached.reply())
+                    .recommendedBooks(booksToShow)
+                    .suggestedTopics(suggestedTopics)
+                    .build();
         }
 
         String effectiveApiKey = getEffectiveGeminiApiKey(settings);
         String configuredModel = getEffectiveGeminiModel(settings);
         boolean geminiEnabled = settings == null || settings.isGeminiEnabled();
 
-        // 3. Build rich RAG context books (up to 15 relevant + top books with real prices & stock)
-        List<Book> ragBooks = new ArrayList<>(matchedBooks);
+        // 5. Compact RAG context: Top 6 most relevant books only (saves ~65% input tokens!)
+        List<Book> ragBooks = new ArrayList<>();
+        for (Book mb : matchedBooks) {
+            if (ragBooks.size() >= 6) break;
+            ragBooks.add(mb);
+        }
         for (Book tb : topCatalogBooks) {
-            if (ragBooks.size() >= 15) break;
+            if (ragBooks.size() >= 6) break;
             if (ragBooks.stream().noneMatch(b -> Objects.equals(b.getId(), tb.getId()))) {
                 ragBooks.add(tb);
             }
         }
 
-        if (geminiEnabled && effectiveApiKey != null && !effectiveApiKey.isBlank()) {
+        // 6. Per-user quota check before calling Gemini API
+        if (geminiEnabled && effectiveApiKey != null && !effectiveApiKey.isBlank() && tryConsumeLlmQuota(currentUser)) {
             String geminiReply = callGeminiWithFallback(
                     rawMessage,
                     ragBooks,
@@ -124,16 +208,20 @@ public class AiLibrarianService {
             );
 
             if (geminiReply != null && !geminiReply.isBlank()) {
-                List<Book> booksToShow = pickBooksToDisplay(intent, matchedBooks, topCatalogBooks);
+                String cleanReply = geminiReply.trim();
+                if (responseCache.size() >= MAX_CACHE_ENTRIES) {
+                    responseCache.clear();
+                }
+                responseCache.put(cacheKey, new CachedReply(cleanReply, System.currentTimeMillis() + CACHE_TTL_MS));
                 return AiResponseDto.builder()
-                        .reply(geminiReply.trim())
+                        .reply(cleanReply)
                         .recommendedBooks(booksToShow)
                         .suggestedTopics(suggestedTopics)
                         .build();
             }
         }
 
-        // 4. Context-rich smart fallback (works even if LLM quota is exhausted)
+        // 7. Context-rich smart fallback (works even if LLM quota is exhausted or rate-limited)
         String fallbackReply = buildSmartFallbackReply(
                 rawMessage,
                 intent,
@@ -143,11 +231,10 @@ public class AiLibrarianService {
                 currentUser,
                 myRecords
         );
-        List<Book> fallbackBooks = pickBooksToDisplay(intent, matchedBooks, topCatalogBooks);
 
         return AiResponseDto.builder()
                 .reply(fallbackReply)
-                .recommendedBooks(fallbackBooks)
+                .recommendedBooks(booksToShow)
                 .suggestedTopics(suggestedTopics)
                 .build();
     }
@@ -234,19 +321,29 @@ public class AiLibrarianService {
         modelsToTry.add(normalizedRequested);
         modelsToTry.addAll(FALLBACK_MODELS);
 
-        LinkedHashSet<String> keysToTry = new LinkedHashSet<>();
-        if (primaryKey != null && !primaryKey.isBlank()) {
-            keysToTry.add(primaryKey.trim());
+        // Support multi-key pool separated by comma or newline with round-robin rotation
+        List<String> keyPool = new ArrayList<>();
+        for (String rawSource : List.of(
+                primaryKey != null ? primaryKey : "",
+                defaultEnvGeminiKey != null ? defaultEnvGeminiKey : ""
+        )) {
+            for (String k : rawSource.split("[,\\r\\n]+")) {
+                String trimmed = k.trim();
+                if (!trimmed.isEmpty() && !keyPool.contains(trimmed)) {
+                    keyPool.add(trimmed);
+                }
+            }
         }
-        if (defaultEnvGeminiKey != null && !defaultEnvGeminiKey.isBlank()) {
-            keysToTry.add(defaultEnvGeminiKey.trim());
+        if (keyPool.size() > 1) {
+            int offset = Math.floorMod(keyRotationCounter.getAndIncrement(), keyPool.size());
+            Collections.rotate(keyPool, -offset);
         }
 
         String promptText = buildComprehensiveConsultantPrompt(
                 userMessage, contextBooks, allCategories, settings, currentUser, myRecords, systemPrompt
         );
 
-        for (String key : keysToTry) {
+        for (String key : keyPool) {
             for (String model : modelsToTry) {
                 try {
                     String reply = executeSingleGeminiCall(promptText, key, model);
@@ -289,95 +386,41 @@ public class AiLibrarianService {
         String accName = settings != null && settings.getSepayAccountName() != null && !settings.getSepayAccountName().isBlank() ? settings.getSepayAccountName() : "LE HOAI LOC";
 
         StringBuilder ctx = new StringBuilder();
-        ctx.append("=== THÔNG TIN CỬA HÀNG & CHÍNH SÁCH THỰC TẾ CỦA ").append(siteTitle.toUpperCase()).append(" ===\n");
-        ctx.append("- Địa chỉ: ").append(address).append(" | Giờ mở cửa: ").append(hours).append("\n");
-        ctx.append("- Hotline CSKH: ").append(phone).append(" | Email hỗ trợ: ").append(email).append("\n");
-        ctx.append("- Biểu phí thuê sách: 2.000đ/ngày (Gói chuẩn ").append(defaultDays).append(" ngày = ").append(formatVnd(defaultDays * 2000.0)).append(", linh hoạt chọn từ 1 đến 90 ngày). Khách cũng xem được giá bìa & giá ưu đãi trực tiếp trên từng thẻ sách.\n");
-        ctx.append("- Hạn mức mượn: Tối đa ").append(maxBooks).append(" cuốn/tài khoản cùng lúc.\n");
-        ctx.append("- HƯỚNG DẪN ĐẶT MƯỢN / MUA HÀNG (4 BƯỚC):\n");
-        ctx.append("  1. Tìm sách qua thanh tìm kiếm, danh mục hoặc bấm trực tiếp vào thẻ sách gợi ý.\n");
-        ctx.append("  2. Đăng nhập tài khoản (Email/Mật khẩu hoặc bấm Đăng nhập nhanh với Google).\n");
-        ctx.append("  3. Bấm nút \"Mượn ngay\" -> chọn ngày trả (1–90 ngày) -> chọn phương thức thanh toán.\n");
-        ctx.append("  4. Thanh toán tự động qua SePay VietQR (").append(bank).append(" - STK: ").append(accNum).append(" - Chủ TK: ").append(accName).append(") với nội dung mã đơn `LIB...` điền sẵn -> hệ thống tự xác nhận trong 2–10 giây, hoặc chọn thanh toán trực tiếp tại quầy.\n");
-        ctx.append("- XỬ LÝ SỰ CỐ THANH TOÁN SEPAY:\n");
-        ctx.append("  * Chuyển khoản rồi chưa thấy duyệt: Kiểm tra đã nhập đúng mã `LIB...` và đúng số tiền chưa, chờ 15–30 giây và bấm nút \"Kiểm tra trạng thái\". Nếu quá 2 phút chưa khớp, gửi ảnh biên lai + mã phiếu cho Hotline ").append(phone).append(" hoặc ").append(email).append(" để Admin duyệt tay ngay.\n");
-        ctx.append("  * Chuyển sai nội dung hoặc nhầm số tiền: KHÔNG cần chuyển lại ngay; liên hệ Hotline kèm mã giao dịch ngân hàng để đối soát (hoàn phần thừa hoặc hướng dẫn bù phần thiếu).\n");
-        ctx.append("- CHÍNH SÁCH GIA HẠN, QUÁ HẠN, ĐỔI TRẢ & HỎNG/MẤT SÁCH:\n");
-        ctx.append("  * Gia hạn online: Vào mục \"Giỏ mượn / Sách của tôi\" -> bấm \"Gia hạn +7 ngày\" (áp dụng trước khi quá hạn).\n");
-        ctx.append("  * Quá hạn: Phí phạt 5.000đ/ngày; có thể bấm \"Thanh toán SePay\" ngay trong mục Sách của tôi để thanh toán online.\n");
-        ctx.append("  * Hủy đơn & Đổi trả: Hủy miễn phí khi phiếu đang ở trạng thái Chờ duyệt (PENDING). Đổi bản in mới miễn phí trong 48h nếu sách lỗi in, thiếu trang hoặc rách do kho.\n");
-        ctx.append("  * Hỏng/Mất sách: Hỏng nhẹ/bẩn trang phụ thu 20%–30% giá bìa; rách nặng không thể dùng hoặc mất sách bồi hoàn 100% giá bìa thực tế (hoặc mua bản mới tương đương).\n");
-        ctx.append("  * Sách tạm hết hàng: Khuyên khách bấm nút Tim (Yêu thích) để lưu theo dõi và gợi ý ngay 2–3 cuốn tương đương đang còn trên kệ.\n");
-        ctx.append("  * Tài khoản & Cộng tác viên: Hỗ trợ đăng nhập Google 1 chạm; quên mật khẩu/bị khóa liên hệ Hotline ").append(phone).append("; muốn làm Cộng tác viên gửi thông tin qua Email ").append(email).append(" để Admin cấp tài khoản & phân quyền.\n\n");
-
-        if (!allCategories.isEmpty()) {
-            ctx.append("DANH MỤC SẢN PHẨM HIỆN CÓ: ")
-                    .append(allCategories.stream().map(Category::getName).collect(Collectors.joining(", ")))
-                    .append(".\n\n");
-        }
-
-        // Logged-in customer personal status (if available)
-        if (currentUser != null) {
-            ctx.append("THÔNG TIN KHÁCH HÀNG ĐANG CHAT: ").append(currentUser.getFullName())
-                    .append(" (").append(currentUser.getEmail()).append(").\n");
-            if (myRecords.isEmpty()) {
-                ctx.append("- Hiện khách hàng chưa có phiếu mượn nào.\n\n");
-            } else {
-                ctx.append("- Phiếu mượn gần đây của khách hàng:\n");
-                for (BorrowRecord rec : myRecords.stream().limit(6).toList()) {
-                    ctx.append(String.format(
-                            "  * Mã #%s | Sách: \"%s\" | Trạng thái: %s | Ngày mượn: %s | Hạn trả: %s | Phí phạt: %s\n",
-                            rec.getBorrowCode(),
-                            rec.getBook() != null ? rec.getBook().getTitle() : "N/A",
-                            rec.getStatus(),
-                            rec.getBorrowDate(),
-                            rec.getDueDate(),
-                            formatVnd(rec.getFineAmount() != null ? rec.getFineAmount() : 0.0)
-                    ));
-                }
-                ctx.append("\n");
-            }
-        } else {
-            ctx.append("KHÁCH HÀNG CHƯA ĐĂNG NHẬP (nếu khách hỏi kiểm tra phiếu mượn cá nhân, hãy hướng dẫn bấm nút \"Tài khoản\" ở góc trên để đăng nhập trước).\n\n");
-        }
+        ctx.append("CỬA HÀNG ").append(siteTitle.toUpperCase())
+                .append(" | Hotline: ").append(phone)
+                .append(" | Giờ: ").append(hours)
+                .append(" | Thuê sách giấy: 2.000đ/ngày (14 ngày = ").append(formatVnd(defaultDays * 2000.0))
+                .append(", tối đa ").append(maxBooks).append(" cuốn, SePay VietQR ").append(bank).append(" duyệt tự động 2-10s).")
+                .append(" | Thuê Ebook PDF: đọc ngay trên web từ 15.000đ/7 ngày, đọc thử 5 trang.\n\n");
 
         if (!contextBooks.isEmpty()) {
-            ctx.append("DỮ LIỆU SẢN PHẨM / SÁCH THỰC TẾ TRONG KHO (CHỈ DÙNG DỮ LIỆU NÀY, KHÔNG BỊA TÊN SÁCH HOẶC GIÁ):\n");
+            ctx.append("TOP SÁCH THỰC TẾ TRONG KHO (CHỈ GỢI Ý SÁCH TRONG DANH SÁCH NÀY):\n");
             for (Book b : contextBooks) {
                 int avail = b.getAvailableCopies() != null ? b.getAvailableCopies() : 0;
-                int total = b.getTotalCopies() != null ? b.getTotalCopies() : avail;
+                String desc = b.getDescription() != null ? b.getDescription().trim() : "";
+                if (desc.length() > 120) desc = desc.substring(0, 117) + "...";
                 ctx.append(String.format(
-                        "- Tên: \"%s\" | Tác giả: %s | NXB: %s | Danh mục: %s | Giá bìa: %s | Ebook: %s | Năm XB: %d | Tồn kho: %d/%d cuốn (%s) | Kệ: %s | Đánh giá: %.1f/5 | Mô tả: %s\n",
+                        "- \"%s\" | TG: %s | Giá bìa: %s | %s | Tồn: %d (%s) | Kệ: %s | %.1f★ | %s\n",
                         b.getTitle(),
                         b.getAuthor() != null ? b.getAuthor().getName() : "Nhiều tác giả",
-                        b.getPublisher() != null ? b.getPublisher().getName() : "NXB Tổng Hợp",
-                        b.getCategory() != null ? b.getCategory().getName() : "Tổng hợp",
                         formatVnd(b.getPrice()),
                         Boolean.TRUE.equals(b.getHasEbook())
-                                ? "CÓ EBOOK ĐỌC NGAY (từ " + formatVnd(b.getEbookPrice()) + "/7 ngày, đọc thử " + (b.getEbookPreviewPages() != null ? b.getEbookPreviewPages() : 5) + " trang)"
-                                : "Chỉ bản giấy",
-                        b.getPublishYear() != null ? b.getPublishYear() : 2024,
+                                ? "Ebook " + formatVnd(b.getEbookPrice()) + "/7ng"
+                                : "Bản giấy",
                         avail,
-                        total,
-                        avail > 0 ? "CÒN HÀNG" : "TẠM HẾT",
+                        avail > 0 ? "CÒN" : "HẾT",
                         b.getShelfLocation() != null ? b.getShelfLocation() : "Khu A",
                         b.getRating() != null ? b.getRating() : 4.8,
-                        b.getDescription() != null ? b.getDescription() : "Sách chọn lọc."
+                        desc
                 ));
             }
         }
 
         return String.format(
                 "%s\n\n%s\n" +
-                "CÂU HỎI CỦA KHÁCH HÀNG: \"%s\"\n\n" +
-                "NGUYÊN TẮC BẮT BUỘC:\n" +
-                "1. Đóng vai Trợ lý Tư vấn Bán hàng & CSKH thông minh của %s: trả lời đúng trọng tâm, thân thiện, giải quyết trọn vẹn mọi tình huống khách nêu.\n" +
-                "2. Khi gợi ý sách: CHỈ gợi ý các đầu sách có thật trong danh sách kho ở trên; luôn nêu rõ **Giá bìa**, **Phí thuê (2.000đ/ngày = 28.000đ/14 ngày)**, **Tình trạng còn hàng**, **Vị trí kệ** và **lý do hợp nhu cầu/ngân sách**.\n" +
-                "3. Nếu khách hỏi sách tạm hết hàng, báo rõ trạng thái và lập tức gợi ý sách cùng chủ đề đang CÒN HÀNG.\n" +
-                "4. Nếu khách hỏi hướng dẫn mua/mượn, chính sách đổi trả, quá hạn, hỏng/mất sách, sự cố chuyển khoản SePay, hoặc tình trạng đơn của họ: trả lời cụ thể từng bước theo đúng chính sách thực tế ở trên.\n" +
-                "5. Trình bày gọn gàng bằng Markdown (dùng `-` cho danh sách, `**in đậm**` điểm chính), độ dài vừa phải dễ đọc trên cả điện thoại.\n" +
-                "6. Tuyệt đối KHÔNG nhắc tới Google, Gemini, OpenAI hay bất kỳ nhà cung cấp AI bên ngoài nào.",
-                systemPrompt, ctx, userMessage, siteTitle
+                "KHÁCH HỎI: \"%s\"\n" +
+                "YÊU CẦU: Trả lời ngắn gọn bằng tiếng Việt (Markdown `-` và `**in đậm**`), chỉ gợi ý sách có trong kho trên (nêu rõ giá bìa, phí thuê 2.000đ/ngày hoặc giá Ebook, còn hàng/vị trí kệ). Không nhắc nhà cung cấp AI.",
+                systemPrompt, ctx, userMessage
         );
     }
 
@@ -390,8 +433,8 @@ public class AiLibrarianService {
         Map<String, Object> textPart = Map.of("text", promptText);
         Map<String, Object> contentObj = Map.of("parts", List.of(textPart));
         Map<String, Object> generationConfig = Map.of(
-                "temperature", 0.65,
-                "maxOutputTokens", 1024
+                "temperature", 0.55,
+                "maxOutputTokens", 420
         );
         Map<String, Object> requestPayload = Map.of(
                 "contents", List.of(contentObj),
