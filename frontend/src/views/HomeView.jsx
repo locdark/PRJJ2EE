@@ -92,7 +92,7 @@ export default function HomeView({
     let mounted = true;
     setLoading(true);
     Promise.all([
-      graphqlQuery(GET_BOOKS, { page: 0, size: 60 }),
+      graphqlQuery(GET_BOOKS, { page: 0, size: 120 }),
       graphqlQuery(GET_CATEGORIES),
     ])
       .then(([booksRes, catRes]) => {
@@ -140,6 +140,9 @@ export default function HomeView({
         .sort((a, b) => (b.publishYear || 0) - (a.publishYear || 0) || Number(b.id) - Number(a.id))
         .slice(0, 10);
     }
+    if (trendTab === 'ebook') {
+      return allBooks.filter((b) => Boolean(b.hasEbook)).slice(0, 10);
+    }
     if (trendTab === 'top5star') {
       return allBooks.filter((b) => (b.rating || 0) >= 4.8).slice(0, 10);
     }
@@ -147,7 +150,10 @@ export default function HomeView({
   }, [allBooks, trendTab]);
 
   const heroCovers = (offset) => {
-    const picks = allBooks.slice(offset, offset + 3).map((b) => b.coverImage).filter(Boolean);
+    const cleanBooks = allBooks
+      .map((b) => b.coverImage)
+      .filter((u) => u && !u.includes('1516321318423'));
+    const picks = cleanBooks.slice(offset, offset + 3);
     return picks.length === 3 ? picks : FALLBACK_COVERS;
   };
 
@@ -534,6 +540,15 @@ export default function HomeView({
               <button
                 type="button"
                 role="tab"
+                aria-selected={trendTab === 'ebook'}
+                className={`st-tab ${trendTab === 'ebook' ? 'active' : ''}`}
+                onClick={() => setTrendTab('ebook')}
+              >
+                Ebook Đọc Ngay
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={trendTab === 'top5star'}
                 className={`st-tab ${trendTab === 'top5star' ? 'active' : ''}`}
                 onClick={() => setTrendTab('top5star')}
@@ -588,7 +603,7 @@ export default function HomeView({
                 onGoCatalog &&
                 onGoCatalog(
                   '',
-                  ['featured', 'newest', 'top5star'].includes(trendTab) ? null : trendTab,
+                  ['featured', 'newest', 'ebook', 'top5star'].includes(trendTab) ? null : trendTab,
                   false
                 )
               }

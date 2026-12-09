@@ -48,15 +48,19 @@ public class BorrowService {
         }
 
         List<BorrowStatus> activeStatuses = List.of(BorrowStatus.BORROWED, BorrowStatus.PENDING);
+        List<BorrowRecord> myActivePhysical = borrowRecordRepository.findByUserIdOrderByBorrowDateDesc(user.getId()).stream()
+                .filter(r -> activeStatuses.contains(r.getStatus()))
+                .filter(r -> !"EBOOK".equalsIgnoreCase(r.getBorrowType()))
+                .toList();
 
-        // 1. Kiểm tra độc giả có đang mượn chính cuốn sách này chưa trả
-        boolean isAlreadyBorrowingThisBook = borrowRecordRepository
-                .existsByUserIdAndBookIdAndStatusIn(user.getId(), bookId, activeStatuses);
+        // 1. Kiểm tra độc giả có đang mượn chính cuốn sách giấy này chưa trả (không tính phiếu Ebook)
+        boolean isAlreadyBorrowingThisBook = myActivePhysical.stream()
+                .anyMatch(r -> r.getBook() != null && bookId.equals(r.getBook().getId()));
         if (isAlreadyBorrowingThisBook) {
             throw new RuntimeException("Bạn đang mượn cuốn sách này rồi (chưa hoàn tất trả sách). Quy chế thư viện: Mỗi độc giả chỉ được mượn 1 bản của cùng một đầu sách!");
         }
 
-        // 2. Kiểm tra giới hạn mượn sách tối đa (Được cấu hình bởi Admin, mặc định 3 cuốn)
+        // 2. Kiểm tra giới hạn mượn sách giấy tối đa (Được cấu hình bởi Admin, mặc định 3 cuốn; Ebook không giới hạn)
         int maxBorrowLimit = 3;
         if (systemSettingService != null) {
             Integer limit = systemSettingService.getSettings().getMaxBorrowLimit();
@@ -65,9 +69,9 @@ public class BorrowService {
             }
         }
 
-        long activeCount = borrowRecordRepository.countByUserIdAndStatusIn(user.getId(), activeStatuses);
+        long activeCount = myActivePhysical.size();
         if (activeCount >= maxBorrowLimit) {
-            throw new RuntimeException("Bạn đã đạt giới hạn tối đa mượn " + maxBorrowLimit + " cuốn sách cùng lúc theo Quy chế Thư viện. Vui lòng trả bớt sách đang mượn trước khi đăng ký mượn thêm sách mới!");
+            throw new RuntimeException("Bạn đã đạt giới hạn tối đa mượn " + maxBorrowLimit + " cuốn sách giấy cùng lúc theo Quy chế Thư viện. Vui lòng trả bớt sách đang mượn trước khi đăng ký mượn thêm sách mới!");
         }
 
         // 3. Kiểm tra sách quá hạn hoặc tiền phạt chưa thanh toán
@@ -91,6 +95,7 @@ public class BorrowService {
                 .borrowDate(today)
                 .dueDate(due)
                 .status(BorrowStatus.BORROWED)
+                .borrowType("PHYSICAL")
                 .notes(note)
                 .fineAmount(0.0)
                 .build();

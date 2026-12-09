@@ -1023,11 +1023,11 @@ export default function AdminDashboardView({
                     </div>
 
                     <div style={{ display: 'flex', gap: '14px', fontSize: '0.725rem' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1d4ed8', fontWeight: '700' }}>
-                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#1d4ed8' }} /> Phiếu Mượn Mới
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isDark ? '#60a5fa' : '#1d4ed8', fontWeight: '700' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: isDark ? '#60a5fa' : '#1d4ed8' }} /> Phiếu Mượn Mới
                       </span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0284c7', fontWeight: '700' }}>
-                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#0284c7' }} /> Đã Hoàn Trả
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isDark ? '#38bdf8' : '#0284c7', fontWeight: '700' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: isDark ? '#38bdf8' : '#0284c7' }} /> Đã Hoàn Trả
                       </span>
                     </div>
                   </div>
@@ -1268,7 +1268,7 @@ export default function AdminDashboardView({
                       <tbody>
                         {payments.slice(0, 6).map((pm) => (
                           <tr key={pm.id}>
-                            <td style={{ fontFamily: 'var(--font-mono)', fontWeight: '700', color: '#1d4ed8', fontSize: '0.78rem' }}>
+                            <td style={{ fontFamily: 'var(--font-mono)', fontWeight: '700', color: isDark ? '#60a5fa' : '#1d4ed8', fontSize: '0.78rem' }}>
                               {pm.transactionId || `TXN-${pm.id}`}
                             </td>
                             <td>

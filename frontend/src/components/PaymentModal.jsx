@@ -55,16 +55,21 @@ export default function PaymentModal({
 
   const loadPaymentOptions = async () => {
     setLoading(true);
+    setSepayData(null);
+    setVnpayUrl('');
+    const recordId = borrowRecord ? borrowRecord.id : null;
     try {
-      const recordId = borrowRecord ? borrowRecord.id : null;
       const sData = await createSepayQR(recordId, amount);
       setSepayData(sData);
-
+    } catch (err) {
+      console.error('Lỗi khởi tạo SePay VietQR:', err);
+      showToast(err.message || 'Không thể tạo mã VietQR SePay', 'error');
+    }
+    try {
       const vData = await createVNPayUrl(recordId, amount);
       setVnpayUrl(vData.paymentUrl);
     } catch (err) {
-      console.error('Lỗi khởi tạo cổng thanh toán:', err);
-      showToast(err.message || 'Không thể khởi tạo phiên thanh toán', 'error');
+      console.error('Lỗi khởi tạo VNPay:', err);
     } finally {
       setLoading(false);
     }

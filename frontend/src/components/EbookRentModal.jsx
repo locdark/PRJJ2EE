@@ -125,10 +125,11 @@ export default function EbookRentModal({
           maxWidth: 540,
           maxHeight: '92vh',
           overflowY: 'auto',
-          background: '#fff',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
           borderRadius: 16,
           boxShadow: '0 24px 60px rgba(0,0,0,0.28)',
-          color: '#1f1f1f',
+          color: 'var(--text-main)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -161,11 +162,11 @@ export default function EbookRentModal({
         <div style={{ padding: 20 }}>
           {paid ? (
             <div style={{ textAlign: 'center', padding: '16px 8px' }}>
-              <CheckCircle2 size={54} color="#0f9d58" style={{ marginBottom: 10 }} />
-              <h3 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 900, color: '#065f46' }}>
+              <CheckCircle2 size={54} color="#10b981" style={{ marginBottom: 10 }} />
+              <h3 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 900, color: 'var(--success-text)' }}>
                 Mở khóa Ebook thành công!
               </h3>
-              <p style={{ margin: '0 0 18px', fontSize: '0.86rem', color: '#555' }}>
+              <p style={{ margin: '0 0 18px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
                 Bạn đã có toàn quyền đọc trọn bộ <strong>{access?.totalPages || 12} trang</strong> đến hết ngày{' '}
                 <strong>{order?.dueDate}</strong>. Hệ thống tự lưu vị trí trang bạn đang đọc.
               </p>
@@ -183,7 +184,7 @@ export default function EbookRentModal({
             </div>
           ) : !order ? (
             <>
-              <div style={{ fontSize: '0.84rem', fontWeight: 800, marginBottom: 10, color: '#333' }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 800, marginBottom: 10, color: 'var(--text-main)' }}>
                 Chọn gói thời gian đọc Ebook:
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 16 }}>
@@ -195,21 +196,21 @@ export default function EbookRentModal({
                       type="button"
                       onClick={() => setSelectedDays(pkg.days)}
                       style={{
-                        border: active ? '2px solid #c92127' : '1px solid #e5e7eb',
-                        background: active ? '#fff5f5' : '#fafafa',
+                        border: active ? '2px solid #ef4444' : '1px solid var(--border)',
+                        background: active ? 'var(--primary-light)' : 'var(--bg-elevated)',
                         borderRadius: 12,
                         padding: '12px 8px',
                         cursor: 'pointer',
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ fontSize: '0.68rem', fontWeight: 800, color: active ? '#c92127' : '#888' }}>
+                      <div style={{ fontSize: '0.68rem', fontWeight: 800, color: active ? '#ef4444' : 'var(--text-muted)' }}>
                         {pkg.tag}
                       </div>
-                      <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '4px 0', color: '#1f1f1f' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '4px 0', color: 'var(--text-main)' }}>
                         {pkg.label}
                       </div>
-                      <div style={{ fontWeight: 900, fontSize: '1.05rem', color: '#c92127' }}>
+                      <div style={{ fontWeight: 900, fontSize: '1.05rem', color: '#ef4444' }}>
                         {pkg.price.toLocaleString('vi-VN')}đ
                       </div>
                     </button>
@@ -219,12 +220,12 @@ export default function EbookRentModal({
 
               <div
                 style={{
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
                   borderRadius: 10,
                   padding: 12,
                   fontSize: '0.8rem',
-                  color: '#475569',
+                  color: 'var(--text-secondary)',
                   marginBottom: 16,
                   display: 'flex',
                   flexDirection: 'column',
@@ -260,7 +261,7 @@ export default function EbookRentModal({
             </>
           ) : (
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '0.84rem', color: '#555', marginBottom: 10 }}>
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 10 }}>
                 Quét mã QR bằng ứng dụng ngân hàng để mở khóa Ebook <strong>{order.days} ngày</strong>:
               </div>
 
@@ -284,8 +285,8 @@ export default function EbookRentModal({
               <div
                 style={{
                   textAlign: 'left',
-                  background: '#fafafa',
-                  border: '1px solid #eee',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
                   borderRadius: 10,
                   padding: 12,
                   fontSize: '0.82rem',
@@ -296,40 +297,40 @@ export default function EbookRentModal({
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#777' }}>Ngân hàng:</span>
-                  <strong>{order.sepay?.bankCode} • {order.sepay?.accountName}</strong>
+                  <span style={{ color: 'var(--text-muted)' }}>Ngân hàng:</span>
+                  <strong style={{ color: 'var(--text-main)' }}>{order.sepay?.bankCode} • {order.sepay?.accountName}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#777' }}>Số tài khoản:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Số tài khoản:</span>
                   <button
                     type="button"
                     onClick={() => copyText(order.sepay?.accountNumber, 'acc')}
-                    style={{ border: 'none', background: 'none', fontWeight: 800, cursor: 'pointer', color: '#1f1f1f', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    style={{ border: 'none', background: 'none', fontWeight: 800, cursor: 'pointer', color: 'var(--text-main)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   >
-                    {order.sepay?.accountNumber} <Copy size={13} color="#c92127" />
-                    {copied === 'acc' && <span style={{ color: '#0f9d58', fontSize: '0.7rem' }}>Đã copy</span>}
+                    {order.sepay?.accountNumber} <Copy size={13} color="#ef4444" />
+                    {copied === 'acc' && <span style={{ color: '#10b981', fontSize: '0.7rem' }}>Đã copy</span>}
                   </button>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#777' }}>Số tiền:</span>
-                  <strong style={{ color: '#c92127', fontSize: '0.95rem' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Số tiền:</span>
+                  <strong style={{ color: '#ef4444', fontSize: '0.95rem' }}>
                     {Number(order.amount || 0).toLocaleString('vi-VN')}đ
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#777' }}>Nội dung CK (bắt buộc):</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Nội dung CK (bắt buộc):</span>
                   <button
                     type="button"
                     onClick={() => copyText(order.sepay?.paymentCode, 'code')}
-                    style={{ border: 'none', background: '#fdecec', color: '#c92127', fontWeight: 900, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    style={{ border: 'none', background: 'var(--primary-light)', color: 'var(--primary-text)', fontWeight: 900, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   >
                     {order.sepay?.paymentCode} <Copy size={12} />
-                    {copied === 'code' && <span style={{ color: '#0f9d58', fontSize: '0.7rem' }}>OK</span>}
+                    {copied === 'code' && <span style={{ color: '#10b981', fontSize: '0.7rem' }}>OK</span>}
                   </button>
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.76rem', color: '#0b74e5', fontWeight: 700, marginBottom: 12 }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--info-text)', fontWeight: 700, marginBottom: 12 }}>
                 Hệ thống đang tự động lắng nghe giao dịch SePay mỗi 3 giây...
               </div>
 

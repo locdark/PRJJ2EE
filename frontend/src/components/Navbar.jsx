@@ -102,6 +102,18 @@ export default function Navbar({
       'ROLE_COLLABORATOR',
     ].includes(String(user.role || '').toUpperCase());
 
+  const getShortAccountLabel = (u) => {
+    if (!u) return 'Tài khoản';
+    const role = String(u.role || '').toUpperCase();
+    if (role === 'ADMIN' || role === 'ROLE_ADMIN') return 'Admin';
+    if (role === 'LIBRARIAN' || role === 'ROLE_LIBRARIAN') return 'Thủ thư';
+    if (role === 'COLLABORATOR' || role === 'ROLE_COLLABORATOR') return 'CTV';
+    const name = String(u.fullName || '').trim();
+    if (!name) return (u.email || 'Tài khoản').split('@')[0];
+    const parts = name.split(/\s+/).filter(Boolean);
+    return parts.length >= 2 ? parts[parts.length - 1] : parts[0];
+  };
+
   // Load categories & preview books for the Fahasa-style Mega Menu
   useEffect(() => {
     let mounted = true;
@@ -246,8 +258,7 @@ export default function Navbar({
           {/* Mobile menu toggle */}
           <button
             type="button"
-            className="st-icon-btn"
-            style={{ minWidth: 36, padding: 6, display: 'none' }}
+            className="st-icon-btn st-mobile-menu-btn"
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Mở menu danh mục"
           >
@@ -375,7 +386,7 @@ export default function Navbar({
             </select>
             <input
               type="text"
-              placeholder="Tìm tên sách, tác giả, giáo trình, ISBN..."
+              placeholder="Tìm sách, tác giả, ISBN..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
             />
@@ -457,17 +468,17 @@ export default function Navbar({
               >
                 <User size={21} />
                 <span className="label" style={{ maxWidth: 74, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {user ? (user.fullName || user.email || 'Tài khoản').split(' ').slice(-1)[0] : 'Tài khoản'}
+                  {getShortAccountLabel(user)}
                 </span>
               </button>
 
               {accountOpen && user && (
                 <div className="st-dropdown">
                   <div style={{ padding: '8px 10px' }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#1f1f1f' }}>
+                    <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-main)' }}>
                       {user.fullName || 'Độc giả'}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: '#777' }}>{user.email}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user.email}</div>
                   </div>
                   <div className="st-dropdown-sep" />
                   <button
@@ -633,7 +644,8 @@ export default function Navbar({
           <div
             style={{
               width: 'min(300px, 84vw)',
-              background: '#fff',
+              background: 'var(--bg-card)',
+              color: 'var(--text-main)',
               height: '100%',
               padding: 16,
               overflowY: 'auto',

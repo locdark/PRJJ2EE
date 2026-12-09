@@ -165,11 +165,12 @@ export default function BookDetailModal({
           maxWidth: '940px',
           maxHeight: '92vh',
           overflowY: 'auto',
-          background: '#fff',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border)',
           borderRadius: '14px',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)',
           position: 'relative',
-          color: '#1f1f1f',
+          color: 'var(--text-main)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -179,15 +180,15 @@ export default function BookDetailModal({
             position: 'sticky',
             top: 0,
             zIndex: 10,
-            background: '#fff',
-            borderBottom: '1px solid #ececec',
+            background: 'var(--bg-card)',
+            borderBottom: '1px solid var(--border)',
             padding: '12px 18px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: '#777' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             <BookOpen size={16} color="#c92127" />
             <span>{book?.category?.name || 'Chi tiết sách'}</span>
             {book?.shelfLocation && (
@@ -231,13 +232,13 @@ export default function BookDetailModal({
               width: 34,
               height: 34,
               borderRadius: '999px',
-              border: '1px solid #e5e5e5',
-              background: '#fafafa',
+              border: '1px solid var(--border)',
+              background: 'var(--bg-elevated)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#444',
+              color: 'var(--text-main)',
             }}
           >
             <X size={18} />
@@ -263,8 +264,8 @@ export default function BookDetailModal({
               <div>
                 <div
                   style={{
-                    background: '#fafafa',
-                    border: '1px solid #eee',
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid var(--border)',
                     borderRadius: 12,
                     padding: 20,
                     display: 'flex',
@@ -336,9 +337,9 @@ export default function BookDetailModal({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid #e5e5e5',
-                    background: isSpeaking ? '#fdecec' : '#fafafa',
-                    color: isSpeaking ? '#c92127' : '#444',
+                    border: '1px solid var(--border)',
+                    background: isSpeaking ? 'var(--primary-light)' : 'var(--bg-elevated)',
+                    color: isSpeaking ? 'var(--primary-text)' : 'var(--text-main)',
                     fontWeight: 700,
                     fontSize: '0.82rem',
                     cursor: 'pointer',
@@ -366,13 +367,13 @@ export default function BookDetailModal({
                     gap: 10,
                     flexWrap: 'wrap',
                     fontSize: '0.84rem',
-                    color: '#555',
+                    color: 'var(--text-muted)',
                     marginBottom: 14,
                   }}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#f7b500', fontWeight: 800 }}>
                     <Star size={15} fill="#f7b500" color="#f7b500" />
-                    <span style={{ color: '#222' }}>{Number(book.rating || 4.8).toFixed(1)}</span>
+                    <span style={{ color: 'var(--text-main)' }}>{Number(book.rating || 4.8).toFixed(1)}</span>
                   </span>
                   <span style={{ color: '#ccc' }}>|</span>
                   <span>{book.reviews?.length || 0} đánh giá</span>
@@ -386,6 +387,7 @@ export default function BookDetailModal({
 
                 {/* Red/Warm Price Box */}
                 <div
+                  className="st-detail-price-box"
                   style={{
                     background: 'linear-gradient(90deg, #fff5f5, #fffaf0)',
                     border: '1px solid #fecaca',
@@ -395,10 +397,10 @@ export default function BookDetailModal({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '1.65rem', fontWeight: 900, color: '#c92127' }}>
+                    <span style={{ fontSize: '1.65rem', fontWeight: 900, color: '#ef4444' }}>
                       {salePrice.toLocaleString('vi-VN')}đ
                     </span>
-                    <span style={{ color: '#999', textDecoration: 'line-through', fontSize: '0.95rem' }}>
+                    <span style={{ color: 'var(--text-muted)', textDecoration: 'line-through', fontSize: '0.95rem' }}>
                       {coverPrice.toLocaleString('vi-VN')}đ
                     </span>
                     <span
@@ -414,14 +416,15 @@ export default function BookDetailModal({
                       -{discount}%
                     </span>
                   </div>
-                  <div style={{ marginTop: 6, fontSize: '0.82rem', color: '#7f1d1d', fontWeight: 600 }}>
-                    Phí thuê thư viện: <strong style={{ color: '#c92127' }}>2.000đ / ngày</strong> (14 ngày chỉ 28.000đ • Thanh toán SePay VietQR duyệt tự động)
+                  <div className="st-detail-rental-note" style={{ marginTop: 6, fontSize: '0.82rem', color: '#7f1d1d', fontWeight: 600 }}>
+                    Phí thuê thư viện: <strong style={{ color: '#ef4444' }}>2.000đ / ngày</strong> (14 ngày chỉ 28.000đ • Thanh toán SePay VietQR duyệt tự động)
                   </div>
                 </div>
 
                 {/* Ebook Digital Rental Box */}
                 {book.hasEbook && (
                   <div
+                    className="st-detail-ebook-box"
                     style={{
                       background: 'linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%)',
                       border: '1.5px solid #c7d2fe',
@@ -456,20 +459,20 @@ export default function BookDetailModal({
                           <Tablet size={15} />
                         </span>
                         <div>
-                          <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#312e81' }}>
+                          <div className="st-detail-ebook-title" style={{ fontWeight: 800, fontSize: '0.88rem', color: '#312e81' }}>
                             Bản Ebook Đọc Trực Tuyến (Không cần đợi giao)
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: '#4338ca' }}>
+                          <div className="st-detail-ebook-sub" style={{ fontSize: '0.75rem', color: '#4338ca' }}>
                             {book.ebookTotalPages || 12} trang PDF • Đọc thử miễn phí{' '}
                             {book.ebookPreviewPages || 5} trang • Watermark bảo vệ bản quyền
                           </div>
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#4f46e5' }}>
+                        <div className="st-detail-ebook-price" style={{ fontSize: '1.05rem', fontWeight: 900, color: '#4f46e5' }}>
                           {Number(book.ebookPrice || 15000).toLocaleString('vi-VN')}đ
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#6366f1', fontWeight: 700 }}>
+                        <div className="st-detail-ebook-sub" style={{ fontSize: '0.7rem', color: '#6366f1', fontWeight: 700 }}>
                           gói 7 ngày
                         </div>
                       </div>
@@ -533,34 +536,34 @@ export default function BookDetailModal({
                     gap: '8px 16px',
                     fontSize: '0.85rem',
                     padding: '12px 14px',
-                    background: '#fafafa',
+                    background: 'var(--bg-elevated)',
                     borderRadius: 10,
-                    border: '1px solid #eee',
+                    border: '1px solid var(--border)',
                     marginBottom: 14,
                   }}
                 >
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <User size={14} color="#888" />
-                    <span style={{ color: '#777' }}>Tác giả:</span>
-                    <b style={{ color: '#222' }}>{book.author?.name || 'Nhiều tác giả'}</b>
+                    <User size={14} color="var(--text-muted)" />
+                    <span style={{ color: 'var(--text-muted)' }}>Tác giả:</span>
+                    <b style={{ color: 'var(--text-main)' }}>{book.author?.name || 'Nhiều tác giả'}</b>
                   </div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <Building size={14} color="#888" />
-                    <span style={{ color: '#777' }}>NXB:</span>
-                    <b style={{ color: '#222' }}>{book.publisher?.name || 'NXB Tổng Hợp'}</b>
+                    <Building size={14} color="var(--text-muted)" />
+                    <span style={{ color: 'var(--text-muted)' }}>NXB:</span>
+                    <b style={{ color: 'var(--text-main)' }}>{book.publisher?.name || 'NXB Tổng Hợp'}</b>
                   </div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <Calendar size={14} color="#888" />
-                    <span style={{ color: '#777' }}>Năm XB:</span>
-                    <b style={{ color: '#222' }}>{book.publishYear || 2024}</b>
+                    <Calendar size={14} color="var(--text-muted)" />
+                    <span style={{ color: 'var(--text-muted)' }}>Năm XB:</span>
+                    <b style={{ color: 'var(--text-main)' }}>{book.publishYear || 2024}</b>
                   </div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <MapPin size={14} color="#888" />
-                    <span style={{ color: '#777' }}>Vị trí:</span>
-                    <b style={{ color: '#222' }}>{book.shelfLocation || 'Khu A'}</b>
+                    <MapPin size={14} color="var(--text-muted)" />
+                    <span style={{ color: 'var(--text-muted)' }}>Vị trí:</span>
+                    <b style={{ color: 'var(--text-main)' }}>{book.shelfLocation || 'Khu A'}</b>
                   </div>
-                  <div style={{ gridColumn: '1 / -1', fontSize: '0.8rem', color: '#666' }}>
-                    ISBN: <code style={{ fontFamily: 'var(--font-mono)', color: '#333' }}>{book.isbn || 'N/A'}</code>
+                  <div style={{ gridColumn: '1 / -1', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    ISBN: <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>{book.isbn || 'N/A'}</code>
                   </div>
                 </div>
 
@@ -578,8 +581,8 @@ export default function BookDetailModal({
                 </div>
 
                 {/* Description */}
-                <h4 style={{ margin: '0 0 6px', fontSize: '0.92rem', fontWeight: 800 }}>Giới thiệu nội dung</h4>
-                <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.65, color: '#444' }}>
+                <h4 style={{ margin: '0 0 6px', fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-main)' }}>Giới thiệu nội dung</h4>
+                <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.65, color: 'var(--text-secondary)' }}>
                   {book.description ||
                     'Tài liệu chuyên khảo được tuyển chọn kỹ lưỡng trong hệ thống SmartLibrary, hỗ trợ tối đa cho học tập, nghiên cứu và phát triển chuyên môn.'}
                 </p>
@@ -592,8 +595,8 @@ export default function BookDetailModal({
                 marginTop: 22,
                 padding: 14,
                 borderRadius: 10,
-                background: '#fafafa',
-                border: '1px solid #eee',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -646,12 +649,12 @@ export default function BookDetailModal({
                   margin: 0,
                   padding: 10,
                   borderRadius: 8,
-                  background: '#fff',
-                  border: '1px solid #e5e5e5',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
                   fontSize: '0.78rem',
                   fontFamily: 'var(--font-mono)',
                   whiteSpace: 'pre-wrap',
-                  color: '#333',
+                  color: 'var(--text-secondary)',
                 }}
               >
                 {getFormattedCitation()}
@@ -659,8 +662,8 @@ export default function BookDetailModal({
             </div>
 
             {/* Reader Reviews */}
-            <div style={{ marginTop: 22, borderTop: '1px solid #eee', paddingTop: 18 }}>
-              <h4 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 800 }}>
+            <div style={{ marginTop: 22, borderTop: '1px solid var(--border)', paddingTop: 18 }}>
+              <h4 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-main)' }}>
                 Đánh giá từ độc giả ({book.reviews?.length || 0})
               </h4>
 
@@ -668,8 +671,8 @@ export default function BookDetailModal({
                 <form
                   onSubmit={handleAddReview}
                   style={{
-                    background: '#fafafa',
-                    border: '1px solid #eee',
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid var(--border)',
                     borderRadius: 10,
                     padding: 14,
                     marginBottom: 16,
@@ -727,17 +730,17 @@ export default function BookDetailModal({
                       style={{
                         padding: 12,
                         borderRadius: 10,
-                        border: '1px solid #f0f0f0',
-                        background: '#fff',
+                        border: '1px solid var(--border)',
+                        background: 'var(--bg-elevated)',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                        <strong style={{ fontSize: '0.86rem' }}>{rev.user?.fullName || 'Độc giả'}</strong>
+                        <strong style={{ fontSize: '0.86rem', color: 'var(--text-main)' }}>{rev.user?.fullName || 'Độc giả'}</strong>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: '#f7b500', fontSize: '0.8rem', fontWeight: 700 }}>
                           <Star size={13} fill="#f7b500" color="#f7b500" /> {rev.rating}.0
                         </span>
                       </div>
-                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#444', lineHeight: 1.5 }}>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         {rev.comment}
                       </p>
                     </div>

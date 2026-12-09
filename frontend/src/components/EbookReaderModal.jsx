@@ -164,7 +164,7 @@ export default function EbookReaderModal({
     return () => {
       active = false;
     };
-  }, [pdfDoc, currentPage, scale]);
+  }, [pdfDoc, currentPage, scale, loading]);
 
   // Keyboard navigation + anti-print shortcut
   useEffect(() => {

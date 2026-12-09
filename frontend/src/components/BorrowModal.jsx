@@ -39,6 +39,7 @@ export default function BorrowModal({ book, isOpen, onClose, onSuccess, onViewMy
 
   const [sepayData, setSepayData] = useState(null);
   const [vnpayUrl, setVnpayUrl] = useState('');
+  const [qrError, setQrError] = useState('');
   const [copiedField, setCopiedField] = useState('');
   const [isPaid, setIsPaid] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
@@ -53,6 +54,7 @@ export default function BorrowModal({ book, isOpen, onClose, onSuccess, onViewMy
       setSuccessRecord(null);
       setSepayData(null);
       setVnpayUrl('');
+      setQrError('');
       setCopiedField('');
       setIsPaid(false);
       setCheckingStatus(false);
@@ -185,12 +187,14 @@ export default function BorrowModal({ book, isOpen, onClose, onSuccess, onViewMy
 
       if (onSuccess) onSuccess(data.requestBorrow);
 
+      setQrError('');
       if (paymentMethod === 'SEPAY') {
         try {
           const sData = await createSepayQR(data.requestBorrow.id, totalRentalFee);
           setSepayData(sData);
         } catch (qrErr) {
           console.error('Lỗi tạo mã VietQR:', qrErr);
+          setQrError(qrErr.message || 'Không thể khởi tạo mã VietQR lúc này. Bạn có thể thử lại hoặc thanh toán ở mục Sách đang mượn.');
         }
       } else if (paymentMethod === 'VNPAY') {
         try {
@@ -198,6 +202,7 @@ export default function BorrowModal({ book, isOpen, onClose, onSuccess, onViewMy
           setVnpayUrl(vData.paymentUrl);
         } catch (vnErr) {
           console.error('Lỗi tạo link VNPay:', vnErr);
+          setQrError(vnErr.message || 'Không thể kết nối cổng VNPay lúc này.');
         }
       }
     } catch (err) {
@@ -349,6 +354,39 @@ export default function BorrowModal({ book, isOpen, onClose, onSuccess, onViewMy
                         alt="VietQR SePay"
                         style={{ width: '180px', height: '180px', display: 'block', borderRadius: '8px' }}
                       />
+                    ) : qrError ? (
+                      <div
+                        style={{
+                          width: '200px',
+                          minHeight: '160px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          padding: '10px',
+                          color: '#b91c1c',
+                        }}
+                      >
+                        <AlertCircle size={24} />
+                        <span style={{ fontSize: '0.75rem', fontWeight: '600', textAlign: 'center' }}>{qrError}</span>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+                          onClick={async () => {
+                            setQrError('');
+                            try {
+                              const sData = await createSepayQR(successRecord.id, totalRentalFee);
+                              setSepayData(sData);
+                            } catch (e) {
+                              setQrError(e.message || 'Vẫn chưa thể tạo mã QR');
+                            }
+                          }}
+                        >
+                          <RefreshCw size={13} /> Thử tạo lại mã QR
+                        </button>
+                      </div>
                     ) : (
                       <div
                         style={{

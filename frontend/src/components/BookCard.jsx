@@ -136,10 +136,10 @@ export default function BookCard({
       <div className="st-card-meta">
         <span className="st-stars" aria-label={`Đánh giá ${ratingValue.toFixed(1)} trên 5 sao`}>
           <Star size={12} fill="#f7b500" color="#f7b500" />
-          <b style={{ color: '#444', marginLeft: 2 }}>{ratingValue.toFixed(1)}</b>
+          <b style={{ color: 'var(--text-main)', marginLeft: 2 }}>{ratingValue.toFixed(1)}</b>
         </span>
         <span className="sep" />
-        <span style={{ color: isAvailable ? '#0f9d58' : '#888', fontWeight: 600 }}>
+        <span style={{ color: isAvailable ? '#10b981' : 'var(--text-muted)', fontWeight: 600 }}>
           {isAvailable ? `Thuê 2.000đ/ngày` : 'Hết bản in'}
         </span>
       </div>
@@ -157,7 +157,7 @@ export default function BookCard({
           style={{
             marginTop: 6,
             fontSize: '0.72rem',
-            color: '#777',
+            color: 'var(--text-muted)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',

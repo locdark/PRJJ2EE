@@ -277,12 +277,19 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                 rec.status === 'PENDING' ||
                 isRecordOverdue(rec) ||
                 Number(rec.fineAmount || 0) > 0;
-              const payAmt =
-                Number(rec.fineAmount || 0) > 0
-                  ? Number(rec.fineAmount)
-                  : isEbook
-                    ? Number(rec.book?.ebookPrice || 15000)
-                    : 28000;
+              const computePayAmount = () => {
+                if (Number(rec.fineAmount || 0) > 0) return Number(rec.fineAmount);
+                if (isEbook) return Number(rec.book?.ebookPrice || 15000);
+                if (rec.borrowDate && rec.dueDate) {
+                  const d = Math.max(
+                    1,
+                    Math.round((new Date(rec.dueDate) - new Date(rec.borrowDate)) / 86400000)
+                  );
+                  return d * 2000;
+                }
+                return 28000;
+              };
+              const payAmt = computePayAmount();
 
               return (
                 <div key={rec.id} className="st-card" style={{ padding: 16 }}>
@@ -295,12 +302,12 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                       gap: 10,
                       paddingBottom: 10,
                       marginBottom: 12,
-                      borderBottom: '1px solid #f0f0f0',
+                      borderBottom: '1px solid var(--border)',
                       flexWrap: 'wrap',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.84rem', flexWrap: 'wrap' }}>
-                      <strong style={{ color: '#222', fontFamily: 'var(--font-mono)' }}>
+                      <strong style={{ color: 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
                         #{rec.borrowCode || `PM-${rec.id}`}
                       </strong>
                       {isEbook ? (
@@ -378,10 +385,10 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                     />
 
                     <div style={{ flex: 1, minWidth: 220 }}>
-                      <h3 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 800, color: '#1f1f1f' }}>
+                      <h3 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 800, color: 'var(--text-main)' }}>
                         {rec.book?.title || 'Tài liệu thư viện'}
                       </h3>
-                      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem', color: '#666' }}>
+                      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <Calendar size={13} /> Mượn: <b>{rec.borrowDate || '—'}</b>
                         </span>
@@ -404,10 +411,10 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                       {rec.status !== 'RETURNED' && (
                         <div style={{ marginTop: 10, maxWidth: 360 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', marginBottom: 4 }}>
-                            <span style={{ color: '#777' }}>Tiến độ hạn mượn</span>
+                            <span style={{ color: 'var(--text-muted)' }}>Tiến độ hạn mượn</span>
                             <strong style={{ color: due.color }}>{due.label}</strong>
                           </div>
-                          <div style={{ height: 6, borderRadius: 999, background: '#eee', overflow: 'hidden' }}>
+                          <div style={{ height: 6, borderRadius: 999, background: 'var(--border)', overflow: 'hidden' }}>
                             <div style={{ width: `${due.pct}%`, height: '100%', background: due.color, borderRadius: 999 }} />
                           </div>
                         </div>
