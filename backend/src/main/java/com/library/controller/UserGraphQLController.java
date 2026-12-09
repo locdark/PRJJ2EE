@@ -21,7 +21,7 @@ public class UserGraphQLController {
     private final AuthService authService;
 
     @QueryMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_RBAC')")
     public List<User> users() {
         return userRepository.findAll();
     }
@@ -32,21 +32,36 @@ public class UserGraphQLController {
     }
 
     @MutationMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_RBAC')")
     public User updateUserRole(@Argument Long userId, @Argument String role) {
+        User current = authService.getCurrentUser();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
 
-        user.setRole(Role.valueOf(role.toUpperCase()));
+        Role newRole = Role.valueOf(role.toUpperCase());
+        if (user.getRole() == Role.ROLE_ADMIN && newRole != Role.ROLE_ADMIN) {
+            if (current != null && current.getId().equals(user.getId())) {
+                throw new RuntimeException("Không thể tự hạ cấp tài khoản Admin đang đăng nhập!");
+            }
+            if (userRepository.countByRole(Role.ROLE_ADMIN) <= 1) {
+                throw new RuntimeException("Hệ thống phải có ít nhất 1 tài khoản Quản trị viên!");
+            }
+        }
+
+        user.setRole(newRole);
         return userRepository.save(user);
     }
 
     @MutationMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_RBAC')")
     public User toggleUserStatus(@Argument Long userId) {
+        User current = authService.getCurrentUser();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Người dùng không tồn tại"));
 
+        if (current != null && current.getId().equals(user.getId())) {
+            throw new RuntimeException("Không thể tự khóa tài khoản đang đăng nhập!");
+        }
         user.setEnabled(!user.isEnabled());
         return userRepository.save(user);
     }

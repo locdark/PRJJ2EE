@@ -6,9 +6,9 @@ import {
   Activity, Compass, Search, Download, Mail, MessageSquare, ChevronRight,
   FileText, Check, Phone, Layers, Calendar, Filter, Database, Globe,
   Radio, Send, Bell, Home, LogOut, Sun, Moon, Cpu, Wifi, HardDrive, Zap,
-  Sliders, Eye, Image as ImageIcon, Menu, X
+  Sliders, Eye, Image as ImageIcon, Menu, X, ClipboardList
 } from 'lucide-react';
-import { graphqlQuery, getSystemSettings, getAdminSystemSettings, updateSystemSettings, getServerMetrics } from '../services/api';
+import { graphqlQuery, getSystemSettings, getAdminSystemSettings, updateSystemSettings, getServerMetrics, getMyPermissions } from '../services/api';
 import { GET_DASHBOARD_STATS, GET_CATEGORIES, GET_BOOKS } from '../services/graphqlQueries';
 import { showToast } from '../components/Toast';
 
@@ -17,6 +17,8 @@ import BookManagementView from './BookManagementView';
 import BorrowManagementView from './BorrowManagementView';
 import UserManagementView from './UserManagementView';
 import AdminSettingsView from './AdminSettingsView';
+import PermissionMatrixView from './PermissionMatrixView';
+import TaskManagementView from './TaskManagementView';
 import AnnouncementModal from '../components/AnnouncementModal';
 
 export default function AdminDashboardView({ 
@@ -66,6 +68,26 @@ export default function AdminDashboardView({
   const [popupSaveSuccess, setPopupSaveSuccess] = useState(false);
 
   const [fullSystemSettings, setFullSystemSettings] = useState(null);
+  const [myPermissions, setMyPermissions] = useState([]);
+  const [permsLoaded, setPermsLoaded] = useState(false);
+  const [rbacFocusUserId, setRbacFocusUserId] = useState(null);
+
+  const loadMyPermissions = async () => {
+    try {
+      const me = await getMyPermissions();
+      setMyPermissions(Array.isArray(me?.permissions) ? me.permissions : []);
+    } catch {
+      setMyPermissions([]);
+    } finally {
+      setPermsLoaded(true);
+    }
+  };
+
+  const hasAnyPerm = (reqList) => {
+    if (!permsLoaded) return true;
+    if (!reqList || reqList.length === 0) return true;
+    return reqList.some((p) => myPermissions.includes(p));
+  };
 
   useEffect(() => {
     if (initialSection) {
@@ -74,6 +96,7 @@ export default function AdminDashboardView({
   }, [initialSection]);
 
   useEffect(() => {
+    loadMyPermissions();
     loadDashboardData();
     loadSystemSettingsData();
   }, []);
@@ -212,37 +235,54 @@ export default function AdminDashboardView({
     link.click();
   };
 
-  // Menu items list matching Image 2
+  // Menu items list with dynamic RBAC permissions
   const menuGroups = [
     {
-      group: 'BÁO CÁO & PHÂN TÍCH',
+      group: 'BÁO CÁO & VẬN HÀNH',
       items: [
-        { id: 'overview', label: 'Doanh Thu & CSDL', icon: TrendingUp, tag: 'CSDL', tagBg: '#78350f', tagColor: '#fde047' },
-        { id: 'server', label: 'Máy Chủ Trực Tuyến', icon: Server, tag: 'LIVE', tagBg: '#064e3b', tagColor: '#34d399' }
+        { id: 'overview', label: 'Doanh Thu & CSDL', icon: TrendingUp, tag: 'CSDL', reqPerms: ['OVERVIEW_VIEW'] },
+        { id: 'tasks', label: 'Công Việc & Tiến Độ', icon: ClipboardList, tag: 'TASK', reqPerms: ['TASK_VIEW_OWN', 'TASK_VIEW_ALL'] },
+        { id: 'server', label: 'Máy Chủ Trực Tuyến', icon: Server, tag: 'LIVE', reqPerms: ['SERVER_VIEW'] }
       ]
     },
     {
-      group: 'QUẢN LÝ DỮ LIỆU',
+      group: 'QUẢN LÝ DỮ LIỆU & NHÂN SỰ',
       items: [
-        { id: 'books', label: 'Quản Lý Toàn Bộ Sách', icon: BookOpen, tag: 'ALL', tagBg: '#581c87', tagColor: '#d8b4fe' },
-        { id: 'borrows', label: 'Quản Lý Mượn Trả', icon: Clock, tag: 'RENT', tagBg: '#713f12', tagColor: '#facc15' },
-        { id: 'payments', label: 'Lịch Sử Thanh Toán', icon: CreditCard, tag: 'BILL', tagBg: '#064e3b', tagColor: '#34d399' },
-        { id: 'users', label: 'Quản Lý Độc Giả', icon: Users, tag: 'ACCOUNT', tagBg: '#164e63', tagColor: '#38bdf8' }
+        { id: 'books', label: 'Quản Lý Toàn Bộ Sách', icon: BookOpen, tag: 'ALL', reqPerms: ['BOOK_EDIT', 'BOOK_DELETE'] },
+        { id: 'borrows', label: 'Quản Lý Mượn Trả', icon: Clock, tag: 'RENT', reqPerms: ['BORROW_VIEW', 'BORROW_APPROVE'] },
+        { id: 'payments', label: 'Lịch Sử Thanh Toán', icon: CreditCard, tag: 'BILL', reqPerms: ['PAYMENT_VIEW'] },
+        { id: 'users', label: 'Quản Lý Tài Khoản', icon: Users, tag: 'ACCOUNT', reqPerms: ['USER_RBAC'] },
+        { id: 'rbac', label: 'Ma Trận Phân Quyền', icon: Shield, tag: 'RBAC', reqPerms: ['USER_RBAC'] }
       ]
     },
     {
       group: 'CẤU HÌNH HỆ THỐNG',
       items: [
-        { id: 'popup', label: 'Quản Lý Popup & Bản Tin', icon: Bell, tag: 'POPUP', tagBg: '#78350f', tagColor: '#fde047' },
-        { id: 'branding', label: 'Nhận Diện & Thương Hiệu', icon: Globe, tag: 'SYS', tagBg: '#1e3a8a', tagColor: '#60a5fa' },
-        { id: 'gemini', label: 'Trợ Lý Thủ Thư AI', icon: Sparkles, tag: 'AI', tagBg: '#4c1d95', tagColor: '#c084fc' },
-        { id: 'oauth', label: 'Xác Thực OAuth (Google & FB)', icon: Key, tag: 'AUTH', tagBg: '#064e3b', tagColor: '#4ade80' },
-        { id: 'database', label: 'Cơ Sở Dữ Liệu (5 DBs)', icon: Database, tag: 'DB', tagBg: '#7c2d12', tagColor: '#38bdf8' },
-        { id: 'payment', label: 'Cổng Thanh Toán (VNPay & SePay)', icon: CreditCard, tag: 'PAY', tagBg: '#713f12', tagColor: '#fde047' },
-        { id: 'cloudflare', label: 'Cloudflare & Media CDN', icon: Cloud, tag: 'CDN', tagBg: '#1e293b', tagColor: '#94a3b8' }
+        { id: 'popup', label: 'Quản Lý Popup & Bản Tin', icon: Bell, tag: 'POPUP', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
+        { id: 'branding', label: 'Nhận Diện & Thương Hiệu', icon: Globe, tag: 'SYS', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'gemini', label: 'Trợ Lý Thủ Thư AI', icon: Sparkles, tag: 'AI', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'oauth', label: 'Xác Thực OAuth (Google & FB)', icon: Key, tag: 'AUTH', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'database', label: 'Cơ Sở Dữ Liệu (5 DBs)', icon: Database, tag: 'DB', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'payment', label: 'Cổng Thanh Toán (VNPay & SePay)', icon: CreditCard, tag: 'PAY', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'cloudflare', label: 'Cloudflare & Media CDN', icon: Cloud, tag: 'CDN', reqPerms: ['SYSTEM_SETTINGS'] }
       ]
     }
   ];
+
+  const visibleMenuGroups = menuGroups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => hasAnyPerm(item.reqPerms)),
+    }))
+    .filter((g) => g.items.length > 0);
+
+  useEffect(() => {
+    if (!permsLoaded) return;
+    const allAllowed = visibleMenuGroups.flatMap((g) => g.items.map((i) => i.id));
+    if (allAllowed.length > 0 && !allAllowed.includes(activeMenu)) {
+      setActiveMenu(allAllowed[0]);
+    }
+  }, [permsLoaded, myPermissions]);
 
   // Colors based on adminTheme (Fahasa / Tiki Seller Center Crimson Palette)
   const isDark = adminTheme === 'dark';
@@ -397,7 +437,7 @@ export default function AdminDashboardView({
           flexDirection: 'column',
           gap: '16px'
         }}>
-          {menuGroups.map((group, gIdx) => (
+          {visibleMenuGroups.map((group, gIdx) => (
             <div key={gIdx}>
               {/* Group Header */}
               <div style={{ 
@@ -1478,9 +1518,23 @@ export default function AdminDashboardView({
           )}
 
           {/* SECTION: DATA MANAGEMENT (BOOKS, BORROWS, PAYMENTS, USERS) */}
+          {activeMenu === 'tasks' && <TaskManagementView permissions={myPermissions} />}
           {activeMenu === 'books' && <BookManagementView />}
           {activeMenu === 'borrows' && <BorrowManagementView />}
-          {activeMenu === 'users' && <UserManagementView />}
+          {activeMenu === 'users' && (
+            <UserManagementView
+              onOpenPermissions={(uid) => {
+                setRbacFocusUserId(uid);
+                setActiveMenu('rbac');
+              }}
+            />
+          )}
+          {activeMenu === 'rbac' && (
+            <PermissionMatrixView
+              initialFocusUserId={rbacFocusUserId}
+              onPermissionsUpdated={loadMyPermissions}
+            />
+          )}
 
           {activeMenu === 'payments' && (() => {
             const normalizedSearch = paymentSearch.trim().toLowerCase();

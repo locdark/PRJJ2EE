@@ -32,14 +32,21 @@ const ADMIN_VIEWS = [
   'book-mgmt',
   'borrow-mgmt',
   'user-mgmt',
+  'tasks',
+  'rbac',
 ];
 
 function isAdminOrLibrarian(u) {
   return (
     !!u &&
-    ['ADMIN', 'ROLE_ADMIN', 'LIBRARIAN', 'ROLE_LIBRARIAN'].includes(
-      String(u.role || '').toUpperCase()
-    )
+    [
+      'ADMIN',
+      'ROLE_ADMIN',
+      'LIBRARIAN',
+      'ROLE_LIBRARIAN',
+      'COLLABORATOR',
+      'ROLE_COLLABORATOR',
+    ].includes(String(u.role || '').toUpperCase())
   );
 }
 
@@ -71,6 +78,8 @@ const VALID_VIEWS = [
   'book-mgmt',
   'borrow-mgmt',
   'user-mgmt',
+  'tasks',
+  'rbac',
 ];
 
 function getInitialViewFromUrl() {
@@ -501,6 +510,10 @@ export default function App() {
         return 'borrows';
       case 'user-mgmt':
         return 'users';
+      case 'tasks':
+        return 'tasks';
+      case 'rbac':
+        return 'rbac';
       case 'admin':
       case 'dashboard':
       default:

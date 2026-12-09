@@ -57,19 +57,19 @@ public class BookGraphQLController {
     }
 
     @MutationMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_BOOK_EDIT')")
     public Book createBook(@Argument BookInput input) {
         return bookService.createBook(input);
     }
 
     @MutationMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_BOOK_EDIT')")
     public Book updateBook(@Argument Long id, @Argument BookInput input) {
         return bookService.updateBook(id, input);
     }
 
     @MutationMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_BOOK_DELETE')")
     public Boolean deleteBook(@Argument Long id) {
         return bookService.deleteBook(id);
     }

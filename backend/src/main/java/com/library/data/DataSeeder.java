@@ -25,11 +25,13 @@ public class DataSeeder implements CommandLineRunner {
     private final BookRepository bookRepository;
     private final BorrowRecordRepository borrowRecordRepository;
     private final PaymentRepository paymentRepository;
+    private final WorkTaskRepository workTaskRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
         seedUsers();
+        seedCollaboratorAndSampleTasks();
         seedCategoriesAuthorsPublishersAnd100Books();
         seedSampleBorrowsAndPayments();
     }
@@ -75,6 +77,90 @@ public class DataSeeder implements CommandLineRunner {
 
         userRepository.saveAll(List.of(admin, librarian, reader));
         log.info("Seeded 3 system users: admin, librarian, reader");
+    }
+
+    private void seedCollaboratorAndSampleTasks() {
+        User ctv = userRepository.findByEmail("ctv@library.com").orElseGet(() -> {
+            User created = User.builder()
+                    .email("ctv@library.com")
+                    .password(passwordEncoder.encode("ctv123"))
+                    .fullName("Cộng tác viên Trần Minh Anh")
+                    .phone("0938112233")
+                    .avatar("https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop")
+                    .address("TP. Hồ Chí Minh")
+                    .role(Role.ROLE_COLLABORATOR)
+                    .provider("LOCAL")
+                    .enabled(true)
+                    .build();
+            log.info("Seeded default collaborator account: ctv@library.com / ctv123");
+            return userRepository.save(created);
+        });
+
+        if (workTaskRepository.count() == 0) {
+            User admin = userRepository.findByEmail("admin@library.com").orElse(ctv);
+            User librarian = userRepository.findByEmail("librarian@library.com").orElse(admin);
+
+            List<WorkTask> sampleTasks = List.of(
+                WorkTask.builder()
+                    .title("Nhập 20 đầu sách lập trình & AI mới lên kho")
+                    .description("Cập nhật đầy đủ ảnh bìa, mô tả, vị trí kệ và giá bìa cho lô sách CNTT mới về.")
+                    .category("Kho sách")
+                    .priority("HIGH")
+                    .status("IN_PROGRESS")
+                    .progress(70)
+                    .dueDate(LocalDate.now().plusDays(3))
+                    .assigneeId(ctv.getId())
+                    .assigneeName(ctv.getFullName())
+                    .assigneeRole(ctv.getRole().name())
+                    .createdById(admin.getId())
+                    .createdByName(admin.getFullName())
+                    .build(),
+                WorkTask.builder()
+                    .title("Cập nhật banner & đầu sách Flash Sale cuối tuần")
+                    .description("Chọn 10 đầu sách đánh giá cao đưa lên khu vực Flash Sale và kiểm tra popup bản tin.")
+                    .category("Nội dung / Banner")
+                    .priority("MEDIUM")
+                    .status("REVIEW")
+                    .progress(100)
+                    .dueDate(LocalDate.now().plusDays(1))
+                    .assigneeId(ctv.getId())
+                    .assigneeName(ctv.getFullName())
+                    .assigneeRole(ctv.getRole().name())
+                    .createdById(librarian.getId())
+                    .createdByName(librarian.getFullName())
+                    .build(),
+                WorkTask.builder()
+                    .title("Đối soát phiếu mượn quá hạn & nhắc độc giả gia hạn")
+                    .description("Kiểm tra danh sách quá hạn tuần này, gửi thông báo thanh toán SePay VietQR.")
+                    .category("Mượn trả")
+                    .priority("URGENT")
+                    .status("IN_PROGRESS")
+                    .progress(40)
+                    .dueDate(LocalDate.now().plusDays(2))
+                    .assigneeId(librarian.getId())
+                    .assigneeName(librarian.getFullName())
+                    .assigneeRole(librarian.getRole().name())
+                    .createdById(admin.getId())
+                    .createdByName(admin.getFullName())
+                    .build(),
+                WorkTask.builder()
+                    .title("Kiểm tra đồng bộ Webhook SePay trên sanhoantien.click")
+                    .description("Xác nhận giao dịch thật qua TPBank tự động khớp lệnh và gia hạn phiếu mượn.")
+                    .category("Kỹ thuật / Hệ thống")
+                    .priority("HIGH")
+                    .status("DONE")
+                    .progress(100)
+                    .dueDate(LocalDate.now())
+                    .assigneeId(admin.getId())
+                    .assigneeName(admin.getFullName())
+                    .assigneeRole(admin.getRole().name())
+                    .createdById(admin.getId())
+                    .createdByName(admin.getFullName())
+                    .build()
+            );
+            workTaskRepository.saveAll(sampleTasks);
+            log.info("Seeded {} initial work tasks.", sampleTasks.size());
+        }
     }
 
     private void seedCategoriesAuthorsPublishersAnd100Books() {

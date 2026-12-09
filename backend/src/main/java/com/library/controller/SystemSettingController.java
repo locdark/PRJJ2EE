@@ -23,7 +23,7 @@ public class SystemSettingController {
     }
 
     @GetMapping("/admin")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<SystemSetting> getAdminSettings() {
         return ResponseEntity.ok(settingService.getSettings());
     }
@@ -40,25 +40,40 @@ public class SystemSettingController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyAuthority('PERM_SYSTEM_SETTINGS', 'PERM_POPUP_MANAGE')")
     public ResponseEntity<SystemSetting> updateSettings(@RequestBody SystemSetting newSettings) {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean canEditFullSystem = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "PERM_SYSTEM_SETTINGS".equals(a.getAuthority()));
+        if (!canEditFullSystem) {
+            // Popup-only managers may only update popup/banner fields
+            SystemSetting popupOnly = new SystemSetting();
+            popupOnly.setPopupEnabled(newSettings.isPopupEnabled());
+            popupOnly.setPopupNavButtonEnabled(newSettings.isPopupNavButtonEnabled());
+            popupOnly.setPopupTitle(newSettings.getPopupTitle());
+            popupOnly.setPopupBadgeText(newSettings.getPopupBadgeText());
+            popupOnly.setPopupBannerUrl(newSettings.getPopupBannerUrl());
+            popupOnly.setPopupContent(newSettings.getPopupContent());
+            popupOnly.setPopupLinkText(newSettings.getPopupLinkText());
+            return ResponseEntity.ok(settingService.updateSettings(popupOnly));
+        }
         return ResponseEntity.ok(settingService.updateSettings(newSettings));
     }
 
     @GetMapping("/server-metrics")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SERVER_VIEW')")
     public ResponseEntity<Map<String, Object>> getServerMetrics() {
         return ResponseEntity.ok(settingService.getServerHardwareMetrics());
     }
 
     @GetMapping("/test-db")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> testDb() {
         return ResponseEntity.ok(settingService.testDatabaseStatus());
     }
 
     @PostMapping("/test-db")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> testCustomDb(@RequestBody Map<String, String> body) {
         String dbType = body.getOrDefault("dbType", "POSTGRESQL");
         String host = body.getOrDefault("dbHost", "localhost");
@@ -71,7 +86,7 @@ public class SystemSettingController {
     }
 
     @PostMapping("/test-cloudflare")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> testCloudflare(@RequestBody Map<String, String> body) {
         String apiKey = body.getOrDefault("apiKey", "");
         String zoneId = body.getOrDefault("zoneId", "");
@@ -88,7 +103,7 @@ public class SystemSettingController {
     }
 
     @PostMapping("/test-gemini")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> testGemini(@RequestBody Map<String, String> body) {
         String apiKey = body.getOrDefault("apiKey", "");
         String model = body.getOrDefault("model", "gemini-flash-lite-latest");
@@ -97,20 +112,20 @@ public class SystemSettingController {
     }
 
     @GetMapping("/gemini-models")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> listGeminiModels(@RequestParam(required = false) String apiKey) {
         return ResponseEntity.ok(aiLibrarianService.listAvailableGeminiModels(apiKey));
     }
 
     @PostMapping("/gemini-models")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> listGeminiModelsPost(@RequestBody(required = false) Map<String, String> body) {
         String apiKey = body != null ? body.getOrDefault("apiKey", "") : "";
         return ResponseEntity.ok(aiLibrarianService.listAvailableGeminiModels(apiKey));
     }
 
     @PostMapping("/test-oauth")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_SYSTEM_SETTINGS')")
     public ResponseEntity<Map<String, Object>> testOAuth(@RequestBody Map<String, String> body) {
         String provider = body.getOrDefault("provider", "google");
         String clientId = body.getOrDefault("clientId", "");

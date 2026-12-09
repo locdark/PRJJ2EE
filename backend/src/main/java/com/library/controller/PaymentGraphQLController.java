@@ -48,7 +48,7 @@ public class PaymentGraphQLController {
     }
 
     @QueryMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_PAYMENT_VIEW')")
     public List<Payment> payments() {
         return paymentService.getAllPayments();
     }

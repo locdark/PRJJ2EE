@@ -27,7 +27,7 @@ public class BorrowGraphQLController {
     private final UserRepository userRepository;
 
     private boolean isStaff(User user) {
-        return user != null && (user.getRole() == Role.ROLE_ADMIN || user.getRole() == Role.ROLE_LIBRARIAN);
+        return user != null && (user.getRole() == Role.ROLE_ADMIN || user.getRole() == Role.ROLE_LIBRARIAN || user.getRole() == Role.ROLE_COLLABORATOR);
     }
 
     @QueryMapping
@@ -40,7 +40,7 @@ public class BorrowGraphQLController {
     }
 
     @QueryMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_BORROW_VIEW')")
     public List<BorrowRecord> allBorrowRecords(
             @Argument(name = "status") String status,
             @Argument(name = "keyword") String keyword
@@ -62,7 +62,7 @@ public class BorrowGraphQLController {
     }
 
     @QueryMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_OVERVIEW_VIEW')")
     public DashboardStatsDto dashboardStats() {
         return borrowService.getDashboardStatistics();
     }
@@ -82,13 +82,13 @@ public class BorrowGraphQLController {
     }
 
     @MutationMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_BORROW_APPROVE')")
     public BorrowRecord approveBorrow(@Argument Long recordId) {
         return borrowService.approveBorrow(recordId);
     }
 
     @MutationMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
+    @PreAuthorize("hasAuthority('PERM_BORROW_APPROVE')")
     public BorrowRecord returnBook(
             @Argument Long recordId,
             @Argument(name = "damaged") Boolean damaged,

@@ -234,3 +234,119 @@ export async function testOAuth(provider, clientId, clientSecret) {
   });
   return await res.json();
 }
+
+// ==================== RBAC & PERMISSION MATRIX APIs ====================
+
+export async function getMyPermissions() {
+  const res = await fetch(`${BASE_URL}/api/rbac/me`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải quyền người dùng'));
+  return await res.json();
+}
+
+export async function getRbacMatrix() {
+  const res = await fetch(`${BASE_URL}/api/rbac/matrix`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải ma trận phân quyền'));
+  return await res.json();
+}
+
+export async function updateRolePermissions(roleName, permissions) {
+  const res = await fetch(`${BASE_URL}/api/rbac/roles/${encodeURIComponent(roleName)}`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ permissions }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể cập nhật quyền chức vụ'));
+  return await res.json();
+}
+
+export async function updateUserPermissions(userId, payload) {
+  const res = await fetch(`${BASE_URL}/api/rbac/users/${userId}`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể lưu phân quyền tài khoản'));
+  return await res.json();
+}
+
+export async function resetUserOverrides(userId) {
+  const res = await fetch(`${BASE_URL}/api/rbac/users/${userId}/overrides`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể khôi phục quyền mặc định'));
+  return await res.json();
+}
+
+export async function createStaffAccount(payload) {
+  const res = await fetch(`${BASE_URL}/api/rbac/staff`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tạo tài khoản nhân sự / CTV'));
+  return await res.json();
+}
+
+// ==================== WORK TASK & PROGRESS APIs ====================
+
+export async function getWorkTasks() {
+  const res = await fetch(`${BASE_URL}/api/tasks`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải danh sách công việc'));
+  return await res.json();
+}
+
+export async function createWorkTask(payload) {
+  const res = await fetch(`${BASE_URL}/api/tasks`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tạo công việc mới'));
+  return await res.json();
+}
+
+export async function updateWorkTaskProgress(taskId, payload) {
+  const res = await fetch(`${BASE_URL}/api/tasks/${taskId}/progress`, {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể cập nhật tiến độ công việc'));
+  return await res.json();
+}
+
+export async function approveWorkTask(taskId, note = '') {
+  const res = await fetch(`${BASE_URL}/api/tasks/${taskId}/approve`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ note }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể duyệt hoàn thành công việc'));
+  return await res.json();
+}
+
+export async function rejectWorkTask(taskId, note = '') {
+  const res = await fetch(`${BASE_URL}/api/tasks/${taskId}/reject`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ note }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể gửi yêu cầu chỉnh sửa'));
+  return await res.json();
+}
+
+export async function deleteWorkTask(taskId) {
+  const res = await fetch(`${BASE_URL}/api/tasks/${taskId}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể xóa công việc'));
+  return await res.json();
+}

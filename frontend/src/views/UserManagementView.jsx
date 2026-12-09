@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, Unlock, CheckCircle2, Download, Users, Shield, UserCheck, UserX } from 'lucide-react';
+import {
+  Lock,
+  Unlock,
+  CheckCircle2,
+  Download,
+  Users,
+  Shield,
+  UserCheck,
+  UserX,
+  ArrowRight,
+  UserPlus,
+} from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import {
   GET_USERS,
@@ -8,10 +19,19 @@ import {
 } from '../services/graphqlQueries';
 import { showToast } from '../components/Toast';
 
-export default function UserManagementView() {
+const ROLE_LABELS = {
+  ROLE_ADMIN: { label: 'Admin', badge: 'badge-danger' },
+  ROLE_LIBRARIAN: { label: 'Thủ thư', badge: 'badge-info' },
+  ROLE_COLLABORATOR: { label: 'Cộng tác viên', badge: 'badge-warning' },
+  ROLE_READER: { label: 'Độc giả', badge: 'badge-secondary' },
+};
+
+export default function UserManagementView({ onOpenPermissions }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [successMsg, setSuccessMsg] = useState('');
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('ALL');
 
   useEffect(() => {
     loadUsers();
@@ -33,8 +53,8 @@ export default function UserManagementView() {
   const handleRoleChange = async (userId, newRole) => {
     try {
       await graphqlQuery(UPDATE_USER_ROLE, { userId, role: newRole });
-      setSuccessMsg('Đã cập nhật quyền thành công!');
-      showToast(`Đã cập nhật vai trò người dùng thành ${newRole}`, 'success');
+      setSuccessMsg('Đã cập nhật chức vụ thành công!');
+      showToast(`Đã đổi chức vụ thành ${ROLE_LABELS[newRole]?.label || newRole}`, 'success');
       setTimeout(() => setSuccessMsg(''), 2500);
       loadUsers();
     } catch (err) {
@@ -58,10 +78,10 @@ export default function UserManagementView() {
       return;
     }
     const headers = [
-      'Mã Độc Giả',
+      'Mã Tài Khoản',
       'Họ Và Tên',
       'Email',
-      'Vai Trò',
+      'Chức Vụ',
       'Trạng Thái',
       'Hình Thức Đăng Nhập',
     ];
@@ -89,25 +109,41 @@ export default function UserManagementView() {
     showToast(`Đã xuất ${users.length} tài khoản người dùng ra tệp CSV`, 'success');
   };
 
-  const staffCount = users.filter((u) => u.role === 'ROLE_ADMIN' || u.role === 'ROLE_LIBRARIAN').length;
+  const staffCount = users.filter((u) => u.role !== 'ROLE_READER').length;
+  const ctvCount = users.filter((u) => u.role === 'ROLE_COLLABORATOR').length;
   const activeUsers = users.filter((u) => u.enabled !== false).length;
-  const lockedUsers = users.length - activeUsers;
+
+  const filteredUsers = users.filter((u) => {
+    if (roleFilter !== 'ALL' && u.role !== roleFilter) return false;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      if (!(u.fullName || '').toLowerCase().includes(q) && !(u.email || '').toLowerCase().includes(q)) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   return (
     <div style={{ width: '100%', padding: '0 0 60px' }}>
       {/* Seller Center Header Banner */}
       <div className="adm-page-head">
         <div>
-          <h1>Quản Lý Độc Giả &amp; Phân Quyền ({users.length})</h1>
+          <h1>Quản Lý Tài Khoản &amp; Nhân Sự ({users.length})</h1>
           <p>
-            Cấp quyền Quản trị viên, Thủ thư, Độc giả và quản lý trạng thái bảo mật tài khoản
+            Quản lý Độc giả, Thủ thư và Cộng tác viên • Bấm “Phân quyền →” để nhảy thẳng sang Ma Trận Quyền chi tiết
           </p>
         </div>
 
         <div className="adm-head-actions">
-          <button type="button" className="adm-head-btn-white" onClick={handleExportCSV}>
-            <Download size={15} /> Xuất Excel / CSV
+          <button type="button" className="adm-head-btn-glass" onClick={handleExportCSV}>
+            <Download size={15} /> Xuất CSV
           </button>
+          {onOpenPermissions && (
+            <button type="button" className="adm-head-btn-white" onClick={() => onOpenPermissions(null)}>
+              <UserPlus size={15} /> Ma Trận Quyền / Thêm CTV
+            </button>
+          )}
         </div>
       </div>
 
@@ -128,7 +164,16 @@ export default function UserManagementView() {
           </div>
           <div>
             <div className="adm-kpi-val">{staffCount}</div>
-            <div className="adm-kpi-lbl">Admin &amp; Thủ thư</div>
+            <div className="adm-kpi-lbl">Nhân sự nội bộ</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fff7ed', color: '#ea580c' }}>
+            <UserPlus size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{ctvCount}</div>
+            <div className="adm-kpi-lbl">Cộng tác viên (CTV)</div>
           </div>
         </div>
         <div className="adm-kpi-card">
@@ -140,15 +185,40 @@ export default function UserManagementView() {
             <div className="adm-kpi-lbl">Đang hoạt động</div>
           </div>
         </div>
-        <div className="adm-kpi-card">
-          <div className="adm-kpi-ico" style={{ background: '#fff7ed', color: '#ea580c' }}>
-            <UserX size={20} />
-          </div>
-          <div>
-            <div className="adm-kpi-val">{lockedUsers}</div>
-            <div className="adm-kpi-lbl">Tài khoản bị khóa</div>
-          </div>
-        </div>
+      </div>
+
+      {/* Filter Toolbar */}
+      <div
+        className="glass-panel"
+        style={{
+          padding: 14,
+          marginBottom: 16,
+          display: 'flex',
+          gap: 10,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+        }}
+      >
+        <input
+          type="text"
+          className="input-field"
+          placeholder="Tìm theo họ tên hoặc email..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{ flex: 1, minWidth: 220 }}
+        />
+        <select
+          className="input-field"
+          value={roleFilter}
+          onChange={(e) => setRoleFilter(e.target.value)}
+          style={{ width: 190 }}
+        >
+          <option value="ALL">Tất cả chức vụ</option>
+          <option value="ROLE_ADMIN">Quản trị viên (Admin)</option>
+          <option value="ROLE_LIBRARIAN">Thủ thư</option>
+          <option value="ROLE_COLLABORATOR">Cộng tác viên (CTV)</option>
+          <option value="ROLE_READER">Độc giả</option>
+        </select>
       </div>
 
       {successMsg && (
@@ -178,8 +248,8 @@ export default function UserManagementView() {
             <tr>
               <th>Người dùng</th>
               <th>Phương thức</th>
-              <th>Vai trò hiện tại</th>
-              <th>Thay đổi quyền</th>
+              <th>Chức vụ hiện tại</th>
+              <th>Đổi chức vụ nhanh</th>
               <th>Trạng thái</th>
               <th style={{ textAlign: 'right' }}>Thao tác</th>
             </tr>
@@ -194,92 +264,97 @@ export default function UserManagementView() {
                 </tr>
               ))
             ) : (
-              users.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <img
-                        src={
-                          u.avatar ||
-                          'https://api.dicebear.com/7.x/bottts/svg?seed=' + u.email
-                        }
-                        alt=""
-                        style={{
-                          width: '36px',
-                          height: '36px',
-                          borderRadius: '50%',
-                          objectFit: 'cover',
-                        }}
-                      />
-                      <div>
-                        <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>
-                          {u.fullName}
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          {u.email}
+              filteredUsers.map((u) => {
+                const rm = ROLE_LABELS[u.role] || ROLE_LABELS.ROLE_READER;
+                const isInternal = u.role !== 'ROLE_READER';
+                return (
+                  <tr key={u.id}>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <img
+                          src={
+                            u.avatar ||
+                            'https://api.dicebear.com/7.x/bottts/svg?seed=' + u.email
+                          }
+                          alt=""
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                          }}
+                        />
+                        <div>
+                          <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>
+                            {u.fullName}
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {u.email}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span
-                      className={`badge ${
-                        u.provider === 'GOOGLE' ? 'badge-primary' : 'badge-info'
-                      }`}
-                    >
-                      {u.provider === 'GOOGLE' ? 'Gmail OAuth2' : 'Email thường'}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      className={`badge ${
-                        u.role === 'ROLE_ADMIN'
-                          ? 'badge-danger'
-                          : u.role === 'ROLE_LIBRARIAN'
-                          ? 'badge-warning'
-                          : 'badge-info'
-                      }`}
-                    >
-                      {u.role === 'ROLE_ADMIN'
-                        ? 'Admin'
-                        : u.role === 'ROLE_LIBRARIAN'
-                        ? 'Thủ thư'
-                        : 'Độc giả'}
-                    </span>
-                  </td>
-                  <td>
-                    <select
-                      className="input-field"
-                      value={u.role}
-                      onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                      style={{ width: '150px', padding: '6px 10px', fontSize: '0.8rem' }}
-                    >
-                      <option value="ROLE_ADMIN">ROLE_ADMIN</option>
-                      <option value="ROLE_LIBRARIAN">ROLE_LIBRARIAN</option>
-                      <option value="ROLE_READER">ROLE_READER</option>
-                    </select>
-                  </td>
-                  <td>
-                    <span className={`badge ${u.enabled ? 'badge-success' : 'badge-danger'}`}>
-                      {u.enabled ? 'Đang hoạt động' : 'Bị khóa'}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      className="btn btn-outline"
-                      onClick={() => handleToggleStatus(u.id)}
-                      style={{ padding: '6px 12px', fontSize: '0.75rem' }}
-                    >
-                      {u.enabled ? (
-                        <Lock size={14} color="var(--danger-text)" />
-                      ) : (
-                        <Unlock size={14} color="var(--success-text)" />
-                      )}
-                      {u.enabled ? ' Khóa' : ' Mở khóa'}
-                    </button>
-                  </td>
-                </tr>
-              ))
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${
+                          u.provider === 'GOOGLE' ? 'badge-primary' : 'badge-info'
+                        }`}
+                      >
+                        {u.provider === 'GOOGLE' ? 'Gmail OAuth2' : 'Email thường'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${rm.badge}`}>{rm.label}</span>
+                    </td>
+                    <td>
+                      <select
+                        className="input-field"
+                        value={u.role}
+                        onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                        style={{ width: '165px', padding: '6px 10px', fontSize: '0.8rem' }}
+                      >
+                        <option value="ROLE_ADMIN">Quản trị viên (Admin)</option>
+                        <option value="ROLE_LIBRARIAN">Thủ thư</option>
+                        <option value="ROLE_COLLABORATOR">Cộng tác viên (CTV)</option>
+                        <option value="ROLE_READER">Độc giả</option>
+                      </select>
+                    </td>
+                    <td>
+                      <span className={`badge ${u.enabled ? 'badge-success' : 'badge-danger'}`}>
+                        {u.enabled ? 'Đang hoạt động' : 'Bị khóa'}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        {isInternal && onOpenPermissions && (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => onOpenPermissions(u.id)}
+                            style={{ padding: '6px 11px', fontSize: '0.75rem' }}
+                            title="Mở Ma trận Phân quyền cho riêng tài khoản này"
+                          >
+                            Phân quyền <ArrowRight size={13} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          onClick={() => handleToggleStatus(u.id)}
+                          style={{ padding: '6px 11px', fontSize: '0.75rem' }}
+                        >
+                          {u.enabled ? (
+                            <Lock size={14} color="var(--danger-text)" />
+                          ) : (
+                            <Unlock size={14} color="var(--success-text)" />
+                          )}
+                          {u.enabled ? ' Khóa' : ' Mở'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

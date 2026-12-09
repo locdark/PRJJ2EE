@@ -93,9 +93,14 @@ export default function Navbar({
   const phone = settings?.contactPhone || '1900 6868';
   const isStaff =
     !!user &&
-    ['ADMIN', 'ROLE_ADMIN', 'LIBRARIAN', 'ROLE_LIBRARIAN'].includes(
-      String(user.role || '').toUpperCase()
-    );
+    [
+      'ADMIN',
+      'ROLE_ADMIN',
+      'LIBRARIAN',
+      'ROLE_LIBRARIAN',
+      'COLLABORATOR',
+      'ROLE_COLLABORATOR',
+    ].includes(String(user.role || '').toUpperCase());
 
   // Load categories & preview books for the Fahasa-style Mega Menu
   useEffect(() => {
