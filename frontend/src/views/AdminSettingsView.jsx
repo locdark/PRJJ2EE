@@ -409,6 +409,14 @@ export default function AdminSettingsView({
 
   const themes = [
     {
+      id: 'fahasa-red',
+      name: 'Nhà Sách Đỏ (Fahasa)',
+      subtitle: 'Phong cách sàn TMĐT sách đỏ cam nổi bật & thu hút',
+      color: '#c92127',
+      secondary: '#f7941d',
+      bg: '#f0f0f0'
+    },
+    {
       id: 'orange-white',
       name: 'Cam Trắng Ấm',
       subtitle: 'Sắc cam ấm áp & Nền sáng thanh thoát',

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, Unlock, CheckCircle2, Download } from 'lucide-react';
+import { Lock, Unlock, CheckCircle2, Download, Users, Shield, UserCheck, UserX } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import {
   GET_USERS,
@@ -89,63 +89,87 @@ export default function UserManagementView() {
     showToast(`Đã xuất ${users.length} tài khoản người dùng ra tệp CSV`, 'success');
   };
 
+  const staffCount = users.filter((u) => u.role === 'ROLE_ADMIN' || u.role === 'ROLE_LIBRARIAN').length;
+  const activeUsers = users.filter((u) => u.enabled !== false).length;
+  const lockedUsers = users.length - activeUsers;
+
   return (
     <div style={{ width: '100%', padding: '0 0 60px' }}>
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '28px',
-          flexWrap: 'wrap',
-          gap: '14px',
-        }}
-      >
+      {/* Seller Center Header Banner */}
+      <div className="adm-page-head">
         <div>
-          <h1
-            style={{
-              fontSize: '1.8rem',
-              fontWeight: '900',
-              color: 'var(--text-main)',
-              marginBottom: '6px',
-            }}
-          >
-            Quản Lý Người Dùng &amp; Phân Quyền
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Dành cho Quản trị viên (Admin): Cấp quyền ADMIN, LIBRARIAN, READER và khóa/mở khóa tài khoản
+          <h1>Quản Lý Độc Giả &amp; Phân Quyền ({users.length})</h1>
+          <p>
+            Cấp quyền Quản trị viên, Thủ thư, Độc giả và quản lý trạng thái bảo mật tài khoản
           </p>
         </div>
 
-        <button
-          className="btn btn-secondary"
-          onClick={handleExportCSV}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-        >
-          <Download size={16} color="var(--primary)" /> Xuất Excel / CSV
-        </button>
-
-        {successMsg && (
-          <div
-            style={{
-              marginTop: '12px',
-              background: 'var(--success-bg)',
-              border: '1px solid var(--success-border)',
-              color: 'var(--success-text)',
-              padding: '10px 14px',
-              borderRadius: '8px',
-              fontSize: '0.85rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontWeight: '700',
-            }}
-          >
-            <CheckCircle2 size={16} /> {successMsg}
-          </div>
-        )}
+        <div className="adm-head-actions">
+          <button type="button" className="adm-head-btn-white" onClick={handleExportCSV}>
+            <Download size={15} /> Xuất Excel / CSV
+          </button>
+        </div>
       </div>
+
+      {/* User KPI Strip */}
+      <div className="adm-kpi-grid">
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fdecec', color: '#c92127' }}>
+            <Users size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{users.length}</div>
+            <div className="adm-kpi-lbl">Tổng tài khoản</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#eff6ff', color: '#0b74e5' }}>
+            <Shield size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{staffCount}</div>
+            <div className="adm-kpi-lbl">Admin &amp; Thủ thư</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#ecfdf5', color: '#0f9d58' }}>
+            <UserCheck size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{activeUsers}</div>
+            <div className="adm-kpi-lbl">Đang hoạt động</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fff7ed', color: '#ea580c' }}>
+            <UserX size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{lockedUsers}</div>
+            <div className="adm-kpi-lbl">Tài khoản bị khóa</div>
+          </div>
+        </div>
+      </div>
+
+      {successMsg && (
+        <div
+          style={{
+            marginBottom: '14px',
+            background: 'var(--success-bg)',
+            border: '1px solid var(--success-border)',
+            color: 'var(--success-text)',
+            padding: '10px 14px',
+            borderRadius: '10px',
+            fontSize: '0.85rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            fontWeight: '700',
+          }}
+        >
+          <CheckCircle2 size={16} /> {successMsg}
+        </div>
+      )}
 
       {/* Users Table */}
       <div className="glass-panel" style={{ overflowX: 'auto', borderRadius: '16px' }}>

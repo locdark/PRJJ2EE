@@ -11,6 +11,10 @@ import {
   Download,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Layers,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import {
@@ -227,46 +231,67 @@ export default function BookManagementView() {
     }
   };
 
+  const availableInPage = books.filter((b) => (b.availableCopies ?? 0) > 0).length;
+  const outInPage = books.filter((b) => (b.availableCopies ?? 0) <= 0).length;
+
   return (
     <div style={{ width: '100%', padding: '0 0 60px' }}>
-      {/* Header & Add Button */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '28px',
-          flexWrap: 'wrap',
-          gap: '14px',
-        }}
-      >
+      {/* Seller Center Header Banner */}
+      <div className="adm-page-head">
         <div>
-          <h1
-            style={{
-              fontSize: '1.8rem',
-              fontWeight: '900',
-              color: 'var(--text-main)',
-              marginBottom: '6px',
-            }}
-          >
-            Quản Lý Kho Sách Thư Viện ({totalElements} đầu sách)
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Dành cho Thủ thư: Thêm, sửa thông tin, vị trí lưu trữ và quản lý số lượng tồn sách
+          <h1>Quản Lý Kho Sách ({totalElements} đầu sách)</h1>
+          <p>
+            Thêm mới, cập nhật giá bìa, vị trí kệ sách và kiểm soát số lượng tồn kho theo thời gian thực
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          <button
-            className="btn btn-secondary"
-            onClick={handleExportCSV}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            <Download size={16} color="var(--primary)" /> Xuất Excel / CSV
+        <div className="adm-head-actions">
+          <button type="button" className="adm-head-btn-glass" onClick={handleExportCSV}>
+            <Download size={15} /> Xuất Excel / CSV
           </button>
-          <button className="btn btn-primary" onClick={handleOpenAdd}>
-            <Plus size={18} /> Thêm Sách Mới
+          <button type="button" className="adm-head-btn-white" onClick={handleOpenAdd}>
+            <Plus size={16} /> Thêm Sách Mới
           </button>
+        </div>
+      </div>
+
+      {/* Live Inventory KPI Strip */}
+      <div className="adm-kpi-grid">
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fdecec', color: '#c92127' }}>
+            <BookOpen size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{totalElements}</div>
+            <div className="adm-kpi-lbl">Tổng đầu sách trong kho</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#eff6ff', color: '#0b74e5' }}>
+            <Layers size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{categories.length}</div>
+            <div className="adm-kpi-lbl">Danh mục thể loại</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#ecfdf5', color: '#0f9d58' }}>
+            <CheckCircle2 size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{availableInPage} / {books.length}</div>
+            <div className="adm-kpi-lbl">Sẵn sàng trên trang này</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fff7ed', color: '#ea580c' }}>
+            <AlertTriangle size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{outInPage}</div>
+            <div className="adm-kpi-lbl">Tạm hết bản in</div>
+          </div>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, X, RotateCcw, Search, Download } from 'lucide-react';
+import { Check, X, RotateCcw, Search, Download, BookMarked, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import {
   GET_ALL_BORROW_RECORDS,
@@ -115,42 +115,66 @@ export default function BorrowManagementView() {
     showToast(`Đã xuất ${records.length} phiếu mượn ra tệp CSV`, 'success');
   };
 
+  const borrowedCount = records.filter((r) => r.status === 'BORROWED' || r.status === 'PENDING').length;
+  const overdueCount = records.filter((r) => r.status === 'OVERDUE').length;
+  const returnedCount = records.filter((r) => r.status === 'RETURNED').length;
+
   return (
     <div style={{ width: '100%', padding: '0 0 60px' }}>
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '28px',
-          flexWrap: 'wrap',
-          gap: '14px',
-        }}
-      >
+      {/* Seller Center Header Banner */}
+      <div className="adm-page-head">
         <div>
-          <h1
-            style={{
-              fontSize: '1.8rem',
-              fontWeight: '900',
-              color: 'var(--text-main)',
-              marginBottom: '6px',
-            }}
-          >
-            Quản Lý Mượn &amp; Nhận Trả Sách
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Dành cho Thủ thư: Duyệt yêu cầu mượn, ghi nhận trả sách, xử lý vi phạm trễ hạn hoặc hỏng/mất sách
+          <h1>Quản Lý Đơn Mượn &amp; Nhận Trả Sách</h1>
+          <p>
+            Duyệt phiếu mượn mới, xác nhận trả sách, tính phí quá hạn và quản lý tình trạng hoàn trả
           </p>
         </div>
 
-        <button
-          className="btn btn-secondary"
-          onClick={handleExportCSV}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-        >
-          <Download size={16} color="var(--primary)" /> Xuất Excel / CSV
-        </button>
+        <div className="adm-head-actions">
+          <button type="button" className="adm-head-btn-white" onClick={handleExportCSV}>
+            <Download size={15} /> Xuất Excel / CSV
+          </button>
+        </div>
+      </div>
+
+      {/* Borrow Status KPI Strip */}
+      <div className="adm-kpi-grid">
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fdecec', color: '#c92127' }}>
+            <BookMarked size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{records.length}</div>
+            <div className="adm-kpi-lbl">Tổng phiếu hiển thị</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#eff6ff', color: '#0b74e5' }}>
+            <Clock size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{borrowedCount}</div>
+            <div className="adm-kpi-lbl">Đang mượn / Chờ duyệt</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#fff7ed', color: '#ea580c' }}>
+            <AlertTriangle size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{overdueCount}</div>
+            <div className="adm-kpi-lbl">Phiếu quá hạn</div>
+          </div>
+        </div>
+        <div className="adm-kpi-card">
+          <div className="adm-kpi-ico" style={{ background: '#ecfdf5', color: '#0f9d58' }}>
+            <CheckCircle2 size={20} />
+          </div>
+          <div>
+            <div className="adm-kpi-val">{returnedCount}</div>
+            <div className="adm-kpi-lbl">Đã hoàn trả</div>
+          </div>
+        </div>
       </div>
 
       {/* Filter bar */}

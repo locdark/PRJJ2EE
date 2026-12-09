@@ -1,0 +1,319 @@
+/* ==========================================================================
+   SmartLibrary Admin / Seller Center UI — Đồng bộ phong cách sàn sách đỏ
+   Tiền tố: .adm-* và tinh chỉnh .admin-portal-light / .admin-portal-dark
+   ========================================================================== */
+
+.admin-portal-light {
+  --primary: #c92127;
+  --primary-hover: #a8181e;
+  --primary-active: #8a1318;
+  --primary-text: #b3191f;
+  --on-primary: #ffffff;
+  --primary-light: #fdecec;
+  --primary-border: #f5b5b7;
+  --secondary: #f7941d;
+  --accent: #c92127;
+  --bg-dark: #f4f5f7;
+  --bg-main: #f4f5f7;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8f9fb;
+  --border: #e5e7eb;
+  --border-subtle: #eff1f5;
+  --border-focus: #c92127;
+  --text-main: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #6b7280;
+  --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.admin-portal-dark {
+  --primary: #e11d48;
+  --primary-hover: #be123c;
+  --primary-text: #fb7185;
+  --on-primary: #ffffff;
+  --primary-light: rgba(225, 29, 72, 0.16);
+  --primary-border: rgba(225, 29, 72, 0.42);
+  --secondary: #f59e0b;
+  --accent: #f43f5e;
+  --bg-dark: #0b0e14;
+  --bg-main: #0b0e14;
+  --bg-card: #121722;
+  --bg-elevated: #1a2130;
+  --border: #232c3d;
+  --border-subtle: #1b2231;
+  --border-focus: #fb7185;
+  --text-main: #f3f4f6;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+}
+
+/* Crisp Seller Center cards */
+.admin-portal-light .glass-panel,
+.admin-portal-light .surface-card {
+  background: #ffffff !important;
+  border: 1px solid #e7e9ee !important;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05) !important;
+  backdrop-filter: none !important;
+}
+
+.admin-portal-dark .glass-panel,
+.admin-portal-dark .surface-card {
+  background: #121722 !important;
+  border: 1px solid #232c3d !important;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Primary & Secondary Buttons inside Admin */
+.admin-portal-light .btn-primary,
+.admin-portal-dark .btn-primary {
+  background: linear-gradient(135deg, #c92127 0%, #dc2626 100%) !important;
+  border-color: #c92127 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(201, 33, 39, 0.25);
+}
+.admin-portal-light .btn-primary:hover:not(:disabled),
+.admin-portal-dark .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a8181e 0%, #b91c1c 100%) !important;
+  box-shadow: 0 4px 12px rgba(201, 33, 39, 0.35);
+}
+
+.admin-portal-light .btn-outline:hover:not(:disabled) {
+  border-color: #c92127 !important;
+  color: #c92127 !important;
+  background: #fff5f5 !important;
+}
+
+.admin-portal-light .input-field:focus {
+  border-color: #c92127 !important;
+  box-shadow: 0 0 0 3px rgba(201, 33, 39, 0.12) !important;
+}
+.admin-portal-dark .input-field:focus {
+  border-color: #fb7185 !important;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2) !important;
+}
+
+/* Upgraded Enterprise Table inside Admin */
+.admin-portal-light .enterprise-table,
+.admin-portal-dark .enterprise-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-portal-light .enterprise-table thead th {
+  background: #f8f9fb;
+  color: #525866;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 13px 16px;
+  border-bottom: 1px solid #e7e9ee;
+}
+
+.admin-portal-dark .enterprise-table thead th {
+  background: #171e2c;
+  color: #9ca3af;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 13px 16px;
+  border-bottom: 1px solid #232c3d;
+}
+
+.admin-portal-light .enterprise-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #f1f3f7;
+  vertical-align: middle;
+}
+
+.admin-portal-dark .enterprise-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #1d2536;
+  vertical-align: middle;
+}
+
+.admin-portal-light .enterprise-table tbody tr:hover td {
+  background: #fff8f8;
+}
+
+.admin-portal-dark .enterprise-table tbody tr:hover td {
+  background: rgba(225, 29, 72, 0.07);
+}
+
+.admin-portal-light .enterprise-table tbody tr:last-child td,
+.admin-portal-dark .enterprise-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- Seller Center Admin Header & KPI Strip ---------- */
+.adm-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  background: linear-gradient(115deg, #b91c1c 0%, #c92127 55%, #ea580c 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(201, 33, 39, 0.18);
+}
+
+.adm-page-head h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.02em;
+}
+
+.adm-page-head p {
+  margin: 0;
+  font-size: 0.84rem !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.adm-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-head-btn-white {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #c92127;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s, background 0.15s;
+}
+.adm-head-btn-white:hover {
+  background: #fff3f3;
+  transform: translateY(-1px);
+}
+
+.adm-head-btn-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.adm-head-btn-glass:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* KPI Mini Cards */
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adm-kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.adm-kpi-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-kpi-val {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-kpi-lbl {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Sidebar refinement */
+.adm-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  width: 100%;
+  font-family: inherit;
+}
+
+.adm-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #c92127;
+}
+
+/* Smooth scrollbars inside Admin */
+.admin-sidebar-panel ::-webkit-scrollbar {
+  width: 5px;
+}
+.admin-sidebar-panel ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+@media (max-width: 960px) {
+  .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .adm-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .adm-page-head {
+    padding: 14px 16px;
+  }
+}

@@ -244,21 +244,21 @@ export default function AdminDashboardView({
     }
   ];
 
-  // Colors based on adminTheme
+  // Colors based on adminTheme (Fahasa / Tiki Seller Center Crimson Palette)
   const isDark = adminTheme === 'dark';
   const themeColors = {
-    bgApp: isDark ? '#070a13' : '#f8fafc',
-    bgSidebar: isDark ? '#0b0f19' : '#ffffff',
-    bgTopBar: isDark ? '#0b0f19' : '#ffffff',
-    bgCard: isDark ? '#0f172a' : '#ffffff',
-    bgCardSecondary: isDark ? '#111827' : '#f1f5f9',
-    border: isDark ? '#1e293b' : '#e2e8f0',
-    borderHighlight: isDark ? '#334155' : '#cbd5e1',
-    textMain: isDark ? '#f8fafc' : '#0f172a',
-    textMuted: isDark ? '#94a3b8' : '#64748b',
-    activeNavBg: isDark ? '#1e293b' : '#eff6ff',
-    activeNavBorder: '#1d4ed8',
-    activeNavText: isDark ? '#2563eb' : '#1d4ed8'
+    bgApp: isDark ? '#0b0e14' : '#f4f5f7',
+    bgSidebar: isDark ? '#10141e' : '#ffffff',
+    bgTopBar: isDark ? '#10141e' : '#ffffff',
+    bgCard: isDark ? '#121722' : '#ffffff',
+    bgCardSecondary: isDark ? '#1a2130' : '#f8f9fb',
+    border: isDark ? '#232c3d' : '#e5e7eb',
+    borderHighlight: isDark ? '#334155' : '#d1d5db',
+    textMain: isDark ? '#f3f4f6' : '#18181b',
+    textMuted: isDark ? '#9ca3af' : '#6b7280',
+    activeNavBg: isDark ? 'rgba(225, 29, 72, 0.16)' : '#fdecec',
+    activeNavBorder: isDark ? 'rgba(225, 29, 72, 0.4)' : '#f5b5b7',
+    activeNavText: isDark ? '#fb7185' : '#c92127'
   };
 
   const getSectionTitle = () => {
@@ -317,35 +317,48 @@ export default function AdminDashboardView({
         boxSizing: 'border-box'
       }}>
         
-        {/* Brand Header */}
+        {/* Brand Header (Fahasa Seller Center Style) */}
         <div style={{ 
-          padding: '16px 16px', 
+          padding: '14px 14px', 
           borderBottom: `1px solid ${themeColors.border}`,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          minHeight: '62px',
+          gap: '10px',
+          minHeight: '64px',
           boxSizing: 'border-box'
         }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.925rem', fontWeight: '900', letterSpacing: '-0.02em', color: themeColors.textMain, lineHeight: 1.2 }}>
-                QUẢN TRỊ HỆ THỐNG
+          <div style={{
+            width: 38,
+            height: 38,
+            borderRadius: 10,
+            background: 'linear-gradient(135deg, #c92127, #f7941d)',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            boxShadow: '0 4px 10px rgba(201, 33, 39, 0.28)'
+          }}>
+            <BookOpen size={20} strokeWidth={2.5} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '0.95rem', fontWeight: '900', letterSpacing: '-0.02em', color: isDark ? '#fff' : '#c92127', lineHeight: 1.2 }}>
+                SmartLibrary
               </span>
               <span style={{ 
-                fontSize: '0.65rem', 
+                fontSize: '0.62rem', 
                 fontWeight: '800', 
-                color: '#1d4ed8', 
-                background: isDark ? 'rgba(29, 78, 216, 0.15)' : '#eff6ff', 
-                border: '1px solid rgba(29, 78, 216, 0.3)', 
-                padding: '1px 5px', 
-                borderRadius: '4px' 
+                color: '#fff', 
+                background: '#c92127', 
+                padding: '1px 6px', 
+                borderRadius: '999px' 
               }}>
-                ENTERPRISE
+                ADMIN
               </span>
             </div>
-            <div style={{ fontSize: '0.675rem', color: themeColors.textMuted, fontWeight: '600', letterSpacing: '0.5px', marginTop: '3px' }}>
-              SMARTLIBRARY ENTERPRISE • V3.0
+            <div style={{ fontSize: '0.68rem', color: themeColors.textMuted, fontWeight: '600', marginTop: '2px' }}>
+              Trung Tâm Quản Trị Nhà Sách
             </div>
           </div>
         </div>
@@ -360,18 +373,18 @@ export default function AdminDashboardView({
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              padding: '7px 12px',
-              borderRadius: '6px',
-              background: isDark ? '#1e293b' : '#eff6ff',
-              border: isDark ? '1px solid #334155' : '1px solid #bfdbfe',
-              color: isDark ? '#38bdf8' : '#1d4ed8',
+              padding: '8px 12px',
+              borderRadius: '8px',
+              background: isDark ? 'rgba(225, 29, 72, 0.14)' : '#fff5f5',
+              border: isDark ? '1px solid rgba(225, 29, 72, 0.35)' : '1px solid #f5b5b7',
+              color: isDark ? '#fb7185' : '#c92127',
               fontSize: '0.785rem',
-              fontWeight: '700',
+              fontWeight: '800',
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}
           >
-            <Home size={14} /> Cổng Bạn Đọc (Thư Viện)
+            <Home size={14} /> Về Sàn Sách Độc Giả
           </button>
         </div>
 
@@ -406,35 +419,27 @@ export default function AdminDashboardView({
                   return (
                     <button
                       key={item.id}
+                      className={`adm-nav-item ${isActive ? 'active' : ''}`}
                       onClick={() => {
                         setActiveMenu(item.id);
                         setMobileSidebarOpen(false);
                       }}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '8px 10px',
-                        borderRadius: '6px',
                         background: isActive ? themeColors.activeNavBg : 'transparent',
                         border: isActive ? `1px solid ${themeColors.activeNavBorder}` : '1px solid transparent',
                         color: isActive ? themeColors.activeNavText : themeColors.textMain,
-                        cursor: 'pointer',
-                        textAlign: 'left',
-                        transition: 'all 0.15s ease',
-                        width: '100%'
                       }}
                       onMouseEnter={(e) => {
-                        if (!isActive) e.currentTarget.style.backgroundColor = isDark ? '#1e293b' : '#f1f5f9';
+                        if (!isActive) e.currentTarget.style.backgroundColor = isDark ? '#1a2130' : '#f8f9fb';
                       }}
                       onMouseLeave={(e) => {
                         if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                        <Icon size={15} color={isActive ? '#1d4ed8' : (isDark ? '#94a3b8' : '#64748b')} style={{ flexShrink: 0 }} />
+                        <Icon size={15} color={isActive ? (isDark ? '#fb7185' : '#c92127') : (isDark ? '#9ca3af' : '#6b7280')} style={{ flexShrink: 0 }} />
                         <span style={{ 
-                          fontSize: '0.785rem', 
+                          fontSize: '0.8rem', 
                           fontWeight: isActive ? '700' : '500',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -444,21 +449,21 @@ export default function AdminDashboardView({
                         </span>
                       </div>
 
-                      {/* Clean Enterprise Pill Badge */}
+                      {/* Clean Seller Center Pill Badge */}
                       <span style={{
                         fontSize: '0.625rem',
                         fontWeight: '700',
                         padding: '1px 6px',
                         borderRadius: '4px',
                         backgroundColor: isActive 
-                          ? (isDark ? 'rgba(37, 99, 235, 0.25)' : '#eff6ff')
-                          : (isDark ? '#1e293b' : '#f1f5f9'),
+                          ? (isDark ? 'rgba(225, 29, 72, 0.25)' : '#fff')
+                          : (isDark ? '#1a2130' : '#f3f4f6'),
                         color: isActive 
-                          ? '#1d4ed8' 
-                          : (isDark ? '#94a3b8' : '#64748b'),
+                          ? (isDark ? '#fb7185' : '#c92127')
+                          : (isDark ? '#9ca3af' : '#6b7280'),
                         border: isActive
-                          ? (isDark ? '1px solid #2563eb' : '1px solid #bfdbfe')
-                          : (isDark ? '1px solid #334155' : '1px solid #e2e8f0'),
+                          ? (isDark ? '1px solid rgba(251, 113, 133, 0.4)' : '1px solid #f5b5b7')
+                          : (isDark ? '1px solid #232c3d' : '1px solid #e5e7eb'),
                         letterSpacing: '0.02em',
                         flexShrink: 0
                       }}>
@@ -667,55 +672,55 @@ export default function AdminDashboardView({
           {/* ================= 3. BROADCAST BANNER (SHOWN IN OVERVIEW & POPUP CONSOLE) ================= */}
           {(activeMenu === 'overview' || activeMenu === 'popup') && (
             <div style={{
-              backgroundColor: isDark ? '#0f172a' : '#ffffff',
-              border: isDark ? '1px solid #1e3a8a' : '1px solid #bfdbfe',
-              borderRadius: '10px',
+              backgroundColor: isDark ? '#121722' : '#ffffff',
+              border: isDark ? '1px solid rgba(225, 29, 72, 0.35)' : '1px solid #f5b5b7',
+              borderRadius: '12px',
               padding: '20px 24px',
-              marginBottom: '24px',
+              marginBottom: '22px',
               boxShadow: isDark ? '0 4px 20px -2px rgba(0,0,0,0.4)' : 'var(--shadow-card)',
               position: 'relative'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Radio size={18} color="#1d4ed8" />
-                  <span style={{ fontSize: '0.95rem', fontWeight: '800', color: isDark ? '#93c5fd' : '#1e3a8a', letterSpacing: '-0.01em' }}>
-                    Trung Tâm Phát Sóng Thông Báo &amp; Tin Tức Toàn Hệ Thống
+                  <Radio size={18} color="#c92127" />
+                  <span style={{ fontSize: '0.95rem', fontWeight: '800', color: isDark ? '#fda4af' : '#991b1b', letterSpacing: '-0.01em' }}>
+                    Trung Tâm Phát Sóng Thông Báo &amp; Bản Tin Khuyến Mãi
                   </span>
                 </div>
                 <span style={{ 
                   fontSize: '0.675rem', 
                   fontWeight: '700', 
-                  backgroundColor: isDark ? '#1e293b' : '#eff6ff', 
-                  color: '#1d4ed8', 
-                  border: isDark ? '1px solid #334155' : '1px solid #bfdbfe',
+                  backgroundColor: isDark ? 'rgba(225, 29, 72, 0.2)' : '#fdecec', 
+                  color: isDark ? '#fb7185' : '#c92127', 
+                  border: isDark ? '1px solid rgba(225, 29, 72, 0.4)' : '1px solid #f5b5b7',
                   padding: '2px 8px', 
-                  borderRadius: '4px' 
+                  borderRadius: '999px' 
                 }}>
                   ID Bản: #1792776375
                 </span>
               </div>
 
-              <p style={{ fontSize: '0.785rem', color: themeColors.textMuted, margin: '0 0 16px 0', lineHeight: 1.5 }}>
-                Khi kích hoạt <strong style={{ color: '#1d4ed8' }}>"Phát Sóng Thông Báo Đến Toàn Hệ Thống"</strong>, máy chủ phát bản tin khẩn cấp/hoạt động tới toàn bộ phiên làm việc của bạn đọc kèm thông báo âm thanh.
+              <p style={{ fontSize: '0.8rem', color: themeColors.textMuted, margin: '0 0 16px 0', lineHeight: 1.5 }}>
+                Khi kích hoạt <strong style={{ color: isDark ? '#fb7185' : '#c92127' }}>"Phát Sóng Thông Báo Đến Toàn Hệ Thống"</strong>, hệ thống cập nhật banner/popup sự kiện tới toàn bộ bạn đọc trên sàn sách.
               </p>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <button
                   onClick={handleBroadcast}
                   style={{
-                    background: 'linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)',
-                    border: '1px solid #2563eb',
+                    background: 'linear-gradient(135deg, #c92127 0%, #ea580c 100%)',
+                    border: 'none',
                     color: '#ffffff',
-                    padding: '9px 20px',
-                    borderRadius: '6px',
+                    padding: '9px 18px',
+                    borderRadius: '8px',
                     fontSize: '0.8rem',
                     fontWeight: '800',
-                    letterSpacing: '0.02em',
+                    letterSpacing: '0.01em',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: '0 2px 10px rgba(29, 78, 216, 0.35)'
+                    boxShadow: '0 3px 12px rgba(201, 33, 39, 0.3)'
                   }}
                 >
                   <Send size={14} /> Phát Sóng Thông Báo Đến Toàn Hệ Thống
@@ -724,11 +729,11 @@ export default function AdminDashboardView({
                 <button
                   onClick={() => setActiveMenu('popup')}
                   style={{
-                    background: isDark ? '#1e293b' : '#f8fafc',
-                    border: `1px solid ${isDark ? '#334155' : '#cbd5e1'}`,
-                    color: isDark ? '#f8fafc' : '#0f172a',
-                    padding: '8px 16px',
-                    borderRadius: '6px',
+                    background: isDark ? '#1a2130' : '#f8f9fb',
+                    border: `1px solid ${themeColors.border}`,
+                    color: themeColors.textMain,
+                    padding: '8px 14px',
+                    borderRadius: '8px',
                     fontSize: '0.78rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -737,17 +742,17 @@ export default function AdminDashboardView({
                     gap: '6px'
                   }}
                 >
-                  <Sliders size={14} color="#1d4ed8" /> Quản Lý &amp; Cấu Hình Bản Tin
+                  <Sliders size={14} color="#c92127" /> Cấu Hình Bản Tin
                 </button>
 
                 <button
                   onClick={() => setPreviewModalOpen(true)}
                   style={{
-                    background: isDark ? 'rgba(29, 78, 216, 0.15)' : '#eff6ff',
-                    border: '1px solid rgba(29, 78, 216, 0.3)',
-                    color: '#1d4ed8',
-                    padding: '8px 16px',
-                    borderRadius: '6px',
+                    background: isDark ? 'rgba(225, 29, 72, 0.15)' : '#fff5f5',
+                    border: isDark ? '1px solid rgba(225, 29, 72, 0.35)' : '1px solid #f5b5b7',
+                    color: isDark ? '#fb7185' : '#c92127',
+                    padding: '8px 14px',
+                    borderRadius: '8px',
                     fontSize: '0.78rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -787,7 +792,7 @@ export default function AdminDashboardView({
                       type="checkbox" 
                       checked={enableBannerButton} 
                       onChange={e => handleToggleBannerButton(e.target.checked)} 
-                      style={{ accentColor: '#1d4ed8' }}
+                      style={{ accentColor: '#c92127' }}
                     />
                     BẬT NÚT "BẢN TIN" TRONG MENU CHỨC NĂNG THƯ VIỆN
                   </label>
@@ -797,7 +802,7 @@ export default function AdminDashboardView({
                       type="checkbox" 
                       checked={enablePopup} 
                       onChange={e => handleTogglePopup(e.target.checked)} 
-                      style={{ accentColor: '#1d4ed8' }}
+                      style={{ accentColor: '#c92127' }}
                     />
                     TỰ ĐỘNG BUNG POPUP KHI VÀO THƯ VIỆN (TẮT SẼ KHÔNG LẶP LẠI)
                   </label>
@@ -816,31 +821,29 @@ export default function AdminDashboardView({
           {/* SECTION: OVERVIEW (CRM DUAL WAVE CHART + TOP METRICS) */}
           {activeMenu === 'overview' && (
             <div>
-              {/* Header Title & Controls */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '14px' }}>
+              {/* Seller Center Overview Header Banner */}
+              <div className="adm-page-head">
                 <div>
-                  <h1 style={{ fontSize: '1.45rem', fontWeight: '900', color: themeColors.textMain, margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
-                    📊 Trung Tâm Thống Kê &amp; Báo Cáo Điều Hành
-                  </h1>
-                  <p style={{ color: themeColors.textMuted, fontSize: '0.8rem', margin: 0 }}>
-                    Theo dõi lưu lượng mượn trả, doanh thu tiền phạt/thuê, và năng lực phục vụ độc giả
+                  <h1>Trung Tâm Thống Kê &amp; Điều Hành Nhà Sách</h1>
+                  <p>
+                    Theo dõi lưu lượng mượn trả, doanh thu SePay VietQR, tồn kho và năng lực phục vụ độc giả
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ display: 'flex', background: themeColors.bgCardSecondary, border: `1px solid ${themeColors.border}`, borderRadius: '6px', padding: '2px' }}>
+                <div className="adm-head-actions">
+                  <div style={{ display: 'flex', background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.3)', borderRadius: '8px', padding: '2px' }}>
                     {['7d', '30d', '90d'].map(f => (
                       <button
                         key={f}
                         onClick={() => setTimeFilter(f)}
                         style={{
-                          background: timeFilter === f ? (isDark ? '#1e293b' : '#ffffff') : 'transparent',
-                          color: timeFilter === f ? '#1d4ed8' : themeColors.textMuted,
+                          background: timeFilter === f ? '#ffffff' : 'transparent',
+                          color: timeFilter === f ? '#c92127' : '#ffffff',
                           border: 'none',
-                          padding: '4px 10px',
-                          borderRadius: '4px',
+                          padding: '5px 12px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
-                          fontWeight: '700',
+                          fontWeight: '800',
                           cursor: 'pointer'
                         }}
                       >
@@ -851,19 +854,7 @@ export default function AdminDashboardView({
 
                   <button 
                     onClick={handleExportReport}
-                    style={{
-                      background: themeColors.bgCardSecondary,
-                      border: `1px solid ${themeColors.border}`,
-                      color: themeColors.textMain,
-                      padding: '6px 12px',
-                      borderRadius: '6px',
-                      fontSize: '0.75rem',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
+                    className="adm-head-btn-glass"
                   >
                     <Download size={14} /> Xuất Báo Cáo
                   </button>
@@ -871,21 +862,9 @@ export default function AdminDashboardView({
                   <button 
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    style={{
-                      background: '#1d4ed8',
-                      border: '1px solid #1e40af',
-                      color: '#ffffff',
-                      padding: '6px 14px',
-                      borderRadius: '6px',
-                      fontSize: '0.75rem',
-                      fontWeight: '800',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
+                    className="adm-head-btn-white"
                   >
-                    <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
+                    <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
                     Làm Mới
                   </button>
                 </div>
