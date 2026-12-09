@@ -350,3 +350,65 @@ export async function deleteWorkTask(taskId) {
   if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể xóa công việc'));
   return await res.json();
 }
+
+// ==================== EBOOK READER & RENTAL APIs ====================
+
+export async function getEbookAccess(bookId) {
+  const res = await fetch(`${BASE_URL}/api/ebooks/${bookId}/access`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể kiểm tra quyền đọc Ebook'));
+  return await res.json();
+}
+
+export async function fetchProtectedEbookPdf(bookId, mode = 'preview') {
+  const res = await fetch(`${BASE_URL}/api/ebooks/${bookId}/pdf?mode=${encodeURIComponent(mode)}`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải nội dung Ebook'));
+  return await res.arrayBuffer();
+}
+
+export async function rentEbook(bookId, days = 7) {
+  const res = await fetch(`${BASE_URL}/api/ebooks/${bookId}/rent`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ days }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tạo đơn thuê Ebook'));
+  return await res.json();
+}
+
+export async function saveEbookBookmark(bookId, page) {
+  const res = await fetch(`${BASE_URL}/api/ebooks/${bookId}/bookmark`, {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ page }),
+  });
+  if (!res.ok) return null;
+  return await res.json();
+}
+
+export async function uploadEbookPdf(bookId, file, ebookPrice, previewPages) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (ebookPrice) formData.append('ebookPrice', String(ebookPrice));
+  if (previewPages) formData.append('previewPages', String(previewPages));
+
+  const res = await fetch(`${BASE_URL}/api/ebooks/${bookId}/upload`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: formData,
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải lên tệp PDF Ebook'));
+  return await res.json();
+}
+
+export async function deleteEbookPdf(bookId) {
+  const res = await fetch(`${BASE_URL}/api/ebooks/${bookId}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể gỡ tệp Ebook'));
+  return await res.json();
+}

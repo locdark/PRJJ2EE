@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: library-management-system
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
   profiles:
     active: dev
 

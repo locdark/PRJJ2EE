@@ -64,6 +64,27 @@ public class Book {
     @Builder.Default
     private Double rating = 4.8;
 
+    // Ebook fields (file path kept private, never exposed publicly)
+    @Column(name = "has_ebook")
+    @Builder.Default
+    private Boolean hasEbook = false;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "ebook_file_path", length = 500)
+    private String ebookFilePath;
+
+    @Column(name = "ebook_price")
+    @Builder.Default
+    private Double ebookPrice = 15000.0;
+
+    @Column(name = "ebook_preview_pages")
+    @Builder.Default
+    private Integer ebookPreviewPages = 5;
+
+    @Column(name = "ebook_total_pages")
+    @Builder.Default
+    private Integer ebookTotalPages = 0;
+
     @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Review> reviews = new ArrayList<>();

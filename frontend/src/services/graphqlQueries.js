@@ -13,6 +13,10 @@ export const GET_BOOKS = `
         publishYear
         shelfLocation
         rating
+        hasEbook
+        ebookPrice
+        ebookPreviewPages
+        ebookTotalPages
         category {
           id
           name
@@ -47,6 +51,10 @@ export const GET_BOOK_BY_ID = `
       publishYear
       shelfLocation
       rating
+      hasEbook
+      ebookPrice
+      ebookPreviewPages
+      ebookTotalPages
       category {
         id
         name
@@ -105,6 +113,8 @@ export const GET_MY_BORROWINGS = `
       returnDate
       status
       fineAmount
+      borrowType
+      lastReadPage
       notes
       book {
         id
@@ -112,6 +122,10 @@ export const GET_MY_BORROWINGS = `
         coverImage
         shelfLocation
         price
+        hasEbook
+        ebookPrice
+        ebookPreviewPages
+        ebookTotalPages
       }
     }
   }
@@ -127,6 +141,8 @@ export const GET_ALL_BORROW_RECORDS = `
       returnDate
       status
       fineAmount
+      borrowType
+      lastReadPage
       notes
       user {
         id

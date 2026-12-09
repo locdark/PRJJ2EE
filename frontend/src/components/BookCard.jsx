@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Star, ShoppingBag, Flame, CheckCircle2 } from 'lucide-react';
+import { Heart, Star, ShoppingBag, Flame, CheckCircle2, BookOpen } from 'lucide-react';
 
 const FALLBACK_COVER =
   'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80';
@@ -73,6 +73,31 @@ export default function BookCard({
 
         {isAvailable && computedDiscount > 0 && (
           <span className="st-card-discount">-{computedDiscount}%</span>
+        )}
+
+        {book.hasEbook && (
+          <span
+            title={`Có bản Ebook (${book.ebookTotalPages || 12} trang) • Thuê từ ${Number(book.ebookPrice || 15000).toLocaleString('vi-VN')}đ`}
+            style={{
+              position: 'absolute',
+              bottom: 8,
+              left: 8,
+              background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+              color: '#fff',
+              fontSize: '0.64rem',
+              fontWeight: 800,
+              letterSpacing: '0.03em',
+              padding: '3px 7px',
+              borderRadius: 6,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 3,
+              boxShadow: '0 2px 8px rgba(79, 70, 229, 0.35)',
+              zIndex: 2,
+            }}
+          >
+            <BookOpen size={10} /> EBOOK
+          </span>
         )}
 
         {onToggleWishlist && (

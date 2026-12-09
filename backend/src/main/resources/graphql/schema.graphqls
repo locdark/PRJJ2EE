@@ -58,6 +58,10 @@ type Book {
     publisher: Publisher
     shelfLocation: String
     rating: Float
+    hasEbook: Boolean
+    ebookPrice: Float
+    ebookPreviewPages: Int
+    ebookTotalPages: Int
     reviews: [Review!]
 }
 
@@ -104,6 +108,8 @@ type BorrowRecord {
     returnDate: String
     status: String!
     fineAmount: Float
+    borrowType: String
+    lastReadPage: Int
     notes: String
 }
 

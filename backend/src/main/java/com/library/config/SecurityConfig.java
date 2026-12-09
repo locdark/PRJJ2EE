@@ -78,7 +78,7 @@ public class SecurityConfig {
                                 "/graphql",
                                 "/uploads/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/settings", "/api/settings/stats").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/settings", "/api/settings/stats", "/api/ebooks/*/access", "/api/ebooks/*/pdf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/settings/increment-search").permitAll()
                         .anyRequest().authenticated()
                 )

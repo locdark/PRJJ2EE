@@ -35,6 +35,8 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m -XX:+UseG1GC"
     ports:
       - "127.0.0.1:8080:8080"
+    volumes:
+      - ebook_storage:/app/ebook_storage
     depends_on:
       - mysqldb
     networks:
@@ -60,3 +62,4 @@ networks:
 
 volumes:
   mysql_data:
+  ebook_storage:

@@ -48,5 +48,13 @@ public class BorrowRecord {
     @Builder.Default
     private Double fineAmount = 0.0;
 
+    @Column(name = "borrow_type", length = 16)
+    @Builder.Default
+    private String borrowType = "PHYSICAL"; // PHYSICAL or EBOOK
+
+    @Column(name = "last_read_page")
+    @Builder.Default
+    private Integer lastReadPage = 1;
+
     private String notes;
 }

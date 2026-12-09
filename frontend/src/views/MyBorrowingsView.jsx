@@ -11,6 +11,7 @@ import {
   MapPin,
   Download,
   BookOpen,
+  Tablet,
 } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import { GET_MY_BORROWINGS, RENEW_BORROW } from '../services/graphqlQueries';
@@ -19,7 +20,7 @@ import { showToast } from '../components/Toast';
 const FALLBACK_COVER =
   'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=300&auto=format&fit=crop&q=80';
 
-export default function MyBorrowingsView({ user, onPayFine }) {
+export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
   const [borrowings, setBorrowings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState('');
@@ -271,11 +272,17 @@ export default function MyBorrowingsView({ user, onPayFine }) {
             {filteredList.map((rec) => {
               const st = statusMeta(rec);
               const due = getDueMetrics(rec);
+              const isEbook = rec.borrowType === 'EBOOK';
               const needsPay =
                 rec.status === 'PENDING' ||
                 isRecordOverdue(rec) ||
                 Number(rec.fineAmount || 0) > 0;
-              const payAmt = Number(rec.fineAmount || 0) > 0 ? Number(rec.fineAmount) : 28000;
+              const payAmt =
+                Number(rec.fineAmount || 0) > 0
+                  ? Number(rec.fineAmount)
+                  : isEbook
+                    ? Number(rec.book?.ebookPrice || 15000)
+                    : 28000;
 
               return (
                 <div key={rec.id} className="st-card" style={{ padding: 16 }}>
@@ -292,13 +299,45 @@ export default function MyBorrowingsView({ user, onPayFine }) {
                       flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.84rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.84rem', flexWrap: 'wrap' }}>
                       <strong style={{ color: '#222', fontFamily: 'var(--font-mono)' }}>
                         #{rec.borrowCode || `PM-${rec.id}`}
                       </strong>
-                      {rec.book?.shelfLocation && (
-                        <span style={{ color: '#777', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <MapPin size={13} /> {rec.book.shelfLocation}
+                      {isEbook ? (
+                        <span
+                          style={{
+                            background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+                            color: '#fff',
+                            fontWeight: 800,
+                            fontSize: '0.7rem',
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                          }}
+                        >
+                          <Tablet size={11} /> EBOOK PDF
+                        </span>
+                      ) : (
+                        rec.book?.shelfLocation && (
+                          <span style={{ color: '#777', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <MapPin size={13} /> {rec.book.shelfLocation}
+                          </span>
+                        )
+                      )}
+                      {isEbook && rec.status === 'BORROWED' && (
+                        <span
+                          style={{
+                            background: '#eef2ff',
+                            color: '#4338ca',
+                            fontWeight: 700,
+                            fontSize: '0.74rem',
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                          }}
+                        >
+                          Đang đọc trang {rec.lastReadPage || 1}
                         </span>
                       )}
                     </div>
@@ -395,7 +434,29 @@ export default function MyBorrowingsView({ user, onPayFine }) {
                       )}
 
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {rec.status === 'BORROWED' && !isRecordOverdue(rec) && (
+                        {isEbook && rec.status === 'BORROWED' && !isRecordOverdue(rec) && onReadEbook && (
+                          <button
+                            type="button"
+                            onClick={() => onReadEbook(rec.book)}
+                            style={{
+                              padding: '8px 14px',
+                              fontSize: '0.82rem',
+                              fontWeight: 800,
+                              borderRadius: 8,
+                              border: 'none',
+                              background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+                              color: '#fff',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)',
+                            }}
+                          >
+                            <BookOpen size={14} /> Đọc Ebook ngay
+                          </button>
+                        )}
+                        {rec.status === 'BORROWED' && !isRecordOverdue(rec) && !isEbook && (
                           <button
                             type="button"
                             className="st-btn st-btn-outline"

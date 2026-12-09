@@ -11,6 +11,8 @@ import AuthModal from './components/AuthModal';
 import BookDetailModal from './components/BookDetailModal';
 import BorrowModal from './components/BorrowModal';
 import PaymentModal from './components/PaymentModal';
+import EbookReaderModal from './components/EbookReaderModal';
+import EbookRentModal from './components/EbookRentModal';
 import AiChatbotModal from './components/AiChatbotModal';
 import AnnouncementModal from './components/AnnouncementModal';
 import ToastContainer, { showToast } from './components/Toast';
@@ -126,6 +128,8 @@ export default function App() {
   const [policyActiveTab, setPolicyActiveTab] = useState('rules');
   const [selectedBookForDetail, setSelectedBookForDetail] = useState(null);
   const [selectedBookForBorrow, setSelectedBookForBorrow] = useState(null);
+  const [ebookForReader, setEbookForReader] = useState(null);
+  const [ebookForRent, setEbookForRent] = useState(null);
 
   // Payment modal state (VNPay & SePay VietQR)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
@@ -600,7 +604,12 @@ export default function App() {
         )}
 
         {currentView === 'my-borrowings' && (
-          <MyBorrowingsView key={myBorrowingsKey} user={user} onPayFine={handlePayFine} />
+          <MyBorrowingsView
+            key={myBorrowingsKey}
+            user={user}
+            onPayFine={handlePayFine}
+            onReadEbook={(b) => setEbookForReader(b)}
+          />
         )}
 
         {isAdminView && (
@@ -773,6 +782,41 @@ export default function App() {
           setSelectedBookForDetail(null);
           if (!user) setAuthModalOpen(true);
           else setSelectedBookForBorrow(b);
+        }}
+        onReadEbook={(b) => {
+          setSelectedBookForDetail(null);
+          setEbookForReader(b);
+        }}
+        onRentEbook={(b) => {
+          setSelectedBookForDetail(null);
+          if (!user) setAuthModalOpen(true);
+          else setEbookForRent(b);
+        }}
+      />
+
+      <EbookReaderModal
+        book={ebookForReader}
+        isOpen={!!ebookForReader}
+        onClose={() => setEbookForReader(null)}
+        onOpenRentEbook={(b) => {
+          setEbookForReader(null);
+          if (!user) setAuthModalOpen(true);
+          else setEbookForRent(b);
+        }}
+      />
+
+      <EbookRentModal
+        book={ebookForRent}
+        isOpen={!!ebookForRent}
+        onClose={() => setEbookForRent(null)}
+        onPaidSuccess={() => {
+          loadBorrowCount();
+          loadSystemStats();
+          setMyBorrowingsKey((k) => k + 1);
+        }}
+        onOpenReader={(b) => {
+          setEbookForRent(null);
+          setEbookForReader(b);
         }}
       />
 

@@ -18,6 +18,8 @@ import {
   ShieldCheck,
   QrCode,
   RefreshCw,
+  Tablet,
+  Sparkles,
 } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import { GET_BOOK_BY_ID, ADD_REVIEW } from '../services/graphqlQueries';
@@ -31,6 +33,8 @@ export default function BookDetailModal({
   isOpen,
   onClose,
   onBorrowClick,
+  onReadEbook,
+  onRentEbook,
   user,
   wishlistIds = [],
   onToggleWishlist,
@@ -198,6 +202,24 @@ export default function BookDetailModal({
                 }}
               >
                 {book.shelfLocation}
+              </span>
+            )}
+            {book?.hasEbook && (
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, #eef2ff, #f5f3ff)',
+                  color: '#4f46e5',
+                  border: '1px solid #c7d2fe',
+                  fontWeight: 800,
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  fontSize: '0.72rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
+                <Tablet size={12} /> Có Ebook PDF
               </span>
             )}
           </div>
@@ -396,6 +418,112 @@ export default function BookDetailModal({
                     Phí thuê thư viện: <strong style={{ color: '#c92127' }}>2.000đ / ngày</strong> (14 ngày chỉ 28.000đ • Thanh toán SePay VietQR duyệt tự động)
                   </div>
                 </div>
+
+                {/* Ebook Digital Rental Box */}
+                {book.hasEbook && (
+                  <div
+                    style={{
+                      background: 'linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%)',
+                      border: '1.5px solid #c7d2fe',
+                      borderRadius: 12,
+                      padding: '13px 15px',
+                      marginBottom: 16,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                        marginBottom: 8,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                        <span
+                          style={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: 8,
+                            background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+                            color: '#fff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Tablet size={15} />
+                        </span>
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#312e81' }}>
+                            Bản Ebook Đọc Trực Tuyến (Không cần đợi giao)
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: '#4338ca' }}>
+                            {book.ebookTotalPages || 12} trang PDF • Đọc thử miễn phí{' '}
+                            {book.ebookPreviewPages || 5} trang • Watermark bảo vệ bản quyền
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#4f46e5' }}>
+                          {Number(book.ebookPrice || 15000).toLocaleString('vi-VN')}đ
+                        </div>
+                        <div style={{ fontSize: '0.7rem', color: '#6366f1', fontWeight: 700 }}>
+                          gói 7 ngày
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => onReadEbook && onReadEbook(book)}
+                        style={{
+                          flex: 1,
+                          minWidth: 140,
+                          padding: '9px 12px',
+                          borderRadius: 9,
+                          border: '1.5px solid #4f46e5',
+                          background: '#fff',
+                          color: '#4f46e5',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                        }}
+                      >
+                        <BookOpen size={15} /> Đọc thử {book.ebookPreviewPages || 5} trang
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRentEbook && onRentEbook(book)}
+                        style={{
+                          flex: 1,
+                          minWidth: 150,
+                          padding: '9px 12px',
+                          borderRadius: 9,
+                          border: 'none',
+                          background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+                          color: '#fff',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                          boxShadow: '0 4px 12px rgba(79, 70, 229, 0.28)',
+                        }}
+                      >
+                        <Sparkles size={15} /> Thuê Ebook đọc ngay
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Specs Table */}
                 <div

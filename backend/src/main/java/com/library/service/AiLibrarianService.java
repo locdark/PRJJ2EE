@@ -347,12 +347,15 @@ public class AiLibrarianService {
                 int avail = b.getAvailableCopies() != null ? b.getAvailableCopies() : 0;
                 int total = b.getTotalCopies() != null ? b.getTotalCopies() : avail;
                 ctx.append(String.format(
-                        "- Tên: \"%s\" | Tác giả: %s | NXB: %s | Danh mục: %s | Giá bìa: %s | Năm XB: %d | Tồn kho: %d/%d cuốn (%s) | Kệ: %s | Đánh giá: %.1f/5 | Mô tả: %s\n",
+                        "- Tên: \"%s\" | Tác giả: %s | NXB: %s | Danh mục: %s | Giá bìa: %s | Ebook: %s | Năm XB: %d | Tồn kho: %d/%d cuốn (%s) | Kệ: %s | Đánh giá: %.1f/5 | Mô tả: %s\n",
                         b.getTitle(),
                         b.getAuthor() != null ? b.getAuthor().getName() : "Nhiều tác giả",
                         b.getPublisher() != null ? b.getPublisher().getName() : "NXB Tổng Hợp",
                         b.getCategory() != null ? b.getCategory().getName() : "Tổng hợp",
                         formatVnd(b.getPrice()),
+                        Boolean.TRUE.equals(b.getHasEbook())
+                                ? "CÓ EBOOK ĐỌC NGAY (từ " + formatVnd(b.getEbookPrice()) + "/7 ngày, đọc thử " + (b.getEbookPreviewPages() != null ? b.getEbookPreviewPages() : 5) + " trang)"
+                                : "Chỉ bản giấy",
                         b.getPublishYear() != null ? b.getPublishYear() : 2024,
                         avail,
                         total,

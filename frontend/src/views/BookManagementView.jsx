@@ -15,8 +15,10 @@ import {
   Layers,
   CheckCircle2,
   AlertTriangle,
+  Upload,
+  Tablet,
 } from 'lucide-react';
-import { graphqlQuery } from '../services/api';
+import { graphqlQuery, uploadEbookPdf, deleteEbookPdf } from '../services/api';
 import {
   GET_BOOKS,
   GET_CATEGORIES,
@@ -55,6 +57,12 @@ export default function BookManagementView() {
   const [publisherId, setPublisherId] = useState('');
   const [shelfLocation, setShelfLocation] = useState('Kệ A-01');
   const [formError, setFormError] = useState('');
+
+  // Ebook PDF upload states (Admin)
+  const [ebookFile, setEbookFile] = useState(null);
+  const [ebookPrice, setEbookPrice] = useState(15000);
+  const [ebookPreviewPages, setEbookPreviewPages] = useState(5);
+  const [ebookUploading, setEbookUploading] = useState(false);
 
   useEffect(() => {
     loadData(page);
@@ -179,8 +187,72 @@ export default function BookManagementView() {
     setAuthorId(b.author?.id || authors[0]?.id);
     setPublisherId(b.publisher?.id || publishers[0]?.id);
     setShelfLocation(b.shelfLocation || 'Kệ A-01');
+    setEbookFile(null);
+    setEbookPrice(b.ebookPrice || 15000);
+    setEbookPreviewPages(b.ebookPreviewPages || 5);
     setFormError('');
     setModalOpen(true);
+  };
+
+  const handleUploadEbook = async () => {
+    if (!editingBook) return;
+    if (!ebookFile) {
+      showToast('Vui lòng chọn tệp PDF Ebook trước khi tải lên', 'warning');
+      return;
+    }
+    setEbookUploading(true);
+    try {
+      const res = await uploadEbookPdf(
+        editingBook.id,
+        ebookFile,
+        Number(ebookPrice) || 15000,
+        Number(ebookPreviewPages) || 5
+      );
+      showToast(
+        `Đã tải lên Ebook PDF (${res.totalPages || '?'} trang) thành công!`,
+        'success',
+        3500
+      );
+      setEditingBook((prev) =>
+        prev
+          ? {
+              ...prev,
+              hasEbook: true,
+              ebookPrice: res.ebookPrice ?? Number(ebookPrice),
+              ebookPreviewPages: res.previewPages ?? Number(ebookPreviewPages),
+              ebookTotalPages: res.totalPages ?? prev.ebookTotalPages,
+            }
+          : prev
+      );
+      setEbookFile(null);
+      loadData(page);
+    } catch (err) {
+      showToast(err.message || 'Lỗi tải lên tệp PDF Ebook', 'error');
+    } finally {
+      setEbookUploading(false);
+    }
+  };
+
+  const handleDeleteEbook = async () => {
+    if (!editingBook) return;
+    const confirmed = await confirmAction(
+      'Gỡ file Ebook PDF',
+      `Bạn có chắc chắn muốn gỡ bản Ebook khỏi cuốn "${editingBook.title}"?`
+    );
+    if (!confirmed) return;
+    setEbookUploading(true);
+    try {
+      await deleteEbookPdf(editingBook.id);
+      showToast('Đã gỡ Ebook PDF khỏi cuốn sách này', 'info');
+      setEditingBook((prev) =>
+        prev ? { ...prev, hasEbook: false, ebookTotalPages: 0 } : prev
+      );
+      loadData(page);
+    } catch (err) {
+      showToast(err.message || 'Không thể gỡ Ebook PDF', 'error');
+    } finally {
+      setEbookUploading(false);
+    }
   };
 
   const handleSave = async (e) => {
@@ -369,8 +441,26 @@ export default function BookManagementView() {
                         }}
                       />
                       <div>
-                        <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>
-                          {b.title}
+                        <div style={{ fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span>{b.title}</span>
+                          {b.hasEbook && (
+                            <span
+                              style={{
+                                background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+                                color: '#fff',
+                                fontSize: '0.66rem',
+                                fontWeight: 800,
+                                padding: '2px 7px',
+                                borderRadius: '999px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                              }}
+                              title={`Ebook PDF • ${b.ebookTotalPages || '?'} trang • Giá 7 ngày: ${Number(b.ebookPrice || 15000).toLocaleString('vi-VN')}đ`}
+                            >
+                              <Tablet size={10} /> EBOOK ({b.ebookTotalPages || '?'} tr)
+                            </span>
+                          )}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                           ISBN: {b.isbn} • NXB {b.publishYear || 2024}
@@ -821,6 +911,138 @@ export default function BookManagementView() {
                 <Check size={18} /> Lưu Thông Tin Sách
               </button>
             </form>
+
+            {/* Admin Ebook PDF Upload & Management Panel */}
+            {editingBook && (
+              <div
+                style={{
+                  marginTop: '22px',
+                  padding: '16px',
+                  borderRadius: '14px',
+                  background: 'linear-gradient(135deg, rgba(79,70,229,0.06), rgba(124,58,237,0.06))',
+                  border: '1.5px solid rgba(99,102,241,0.28)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    flexWrap: 'wrap',
+                    marginBottom: '12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Tablet size={18} color="#4f46e5" />
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>
+                        Ebook PDF (Cho Thuê Trực Tuyến)
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        {editingBook.hasEbook
+                          ? `Đã đính kèm PDF (${editingBook.ebookTotalPages || '?'} trang) • Đọc thử ${editingBook.ebookPreviewPages || 5} trang`
+                          : 'Chưa tải lên tệp PDF cho cuốn sách này'}
+                      </div>
+                    </div>
+                  </div>
+                  {editingBook.hasEbook && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={ebookUploading}
+                      onClick={handleDeleteEbook}
+                      style={{
+                        padding: '5px 10px',
+                        fontSize: '0.76rem',
+                        color: '#dc2626',
+                        borderColor: 'rgba(220,38,38,0.35)',
+                      }}
+                    >
+                      <Trash2 size={13} /> Gỡ Ebook
+                    </button>
+                  )}
+                </div>
+
+                <div className="form-grid-2" style={{ marginBottom: '10px' }}>
+                  <div>
+                    <label
+                      style={{
+                        fontSize: '0.75rem',
+                        color: 'var(--text-main)',
+                        fontWeight: 700,
+                        display: 'block',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Giá thuê 7 ngày (VNĐ)
+                    </label>
+                    <input
+                      type="number"
+                      min="1000"
+                      step="1000"
+                      className="input-field"
+                      value={ebookPrice}
+                      onChange={(e) => setEbookPrice(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      style={{
+                        fontSize: '0.75rem',
+                        color: 'var(--text-main)',
+                        fontWeight: 700,
+                        display: 'block',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Số trang đọc thử miễn phí
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      className="input-field"
+                      value={ebookPreviewPages}
+                      onChange={(e) => setEbookPreviewPages(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={(e) => setEbookFile(e.target.files?.[0] || null)}
+                    style={{ flex: 1, fontSize: '0.8rem' }}
+                  />
+                  <button
+                    type="button"
+                    disabled={ebookUploading || !ebookFile}
+                    onClick={handleUploadEbook}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background:
+                        ebookUploading || !ebookFile
+                          ? '#94a3b8'
+                          : 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+                      color: '#fff',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      cursor: ebookUploading || !ebookFile ? 'not-allowed' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <Upload size={14} />
+                    {ebookUploading ? 'Đang tải PDF...' : 'Tải lên PDF Ebook'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

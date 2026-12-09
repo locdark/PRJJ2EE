@@ -394,7 +394,11 @@ public class PaymentService {
             if (record.getBorrowDate() == null) {
                 record.setBorrowDate(today);
             }
-            record.setDueDate(today.plusDays(extraDays > 0 ? extraDays : 14));
+            if (!"EBOOK".equalsIgnoreCase(record.getBorrowType())
+                    || record.getDueDate() == null
+                    || !record.getDueDate().isAfter(today)) {
+                record.setDueDate(today.plusDays(extraDays > 0 ? extraDays : 14));
+            }
         } else {
             // Đang mượn hoặc Quá hạn -> tự động cộng thêm ngày gia hạn
             java.time.LocalDate baseDueDate = (record.getDueDate() != null && record.getDueDate().isAfter(today))

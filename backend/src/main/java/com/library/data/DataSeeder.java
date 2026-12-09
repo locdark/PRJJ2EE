@@ -26,6 +26,7 @@ public class DataSeeder implements CommandLineRunner {
     private final BorrowRecordRepository borrowRecordRepository;
     private final PaymentRepository paymentRepository;
     private final WorkTaskRepository workTaskRepository;
+    private final com.library.service.EbookService ebookService;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -33,6 +34,7 @@ public class DataSeeder implements CommandLineRunner {
         seedUsers();
         seedCollaboratorAndSampleTasks();
         seedCategoriesAuthorsPublishersAnd100Books();
+        ebookService.seedSampleEbooksIfNeeded();
         seedSampleBorrowsAndPayments();
     }
 
