@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  ShieldCheck,
-  ArrowUp,
   BookOpen,
+  Mail,
+  MapPin,
+  Phone,
+  Clock,
+  ArrowUp,
+  ShieldCheck,
+  Send,
 } from 'lucide-react';
+import { showToast } from './Toast';
 
 export default function Footer({ settings, stats, onOpenPolicy }) {
+  const [subEmail, setSubEmail] = useState('');
+
   const siteTitle = settings?.siteTitle || 'SmartLibrary';
+  const siteSubtitle = settings?.siteSubtitle || 'Nhà Sách & Thư Viện Số';
   const address =
     settings?.address || '828 Sư Vạn Hạnh, Phường 13, Quận 10, TP. Hồ Chí Minh';
   const phone = settings?.contactPhone || '1900 6868';
@@ -14,392 +23,194 @@ export default function Footer({ settings, stats, onOpenPolicy }) {
   const openingHours = settings?.openingHours || 'Thứ 2 – Thứ 7 • 07:30 – 21:00';
   const totalBooks = stats?.totalBooks || 100;
   const totalCopies = stats?.totalCopies || 520;
-  const availableCopies = stats?.availableCopies || (totalCopies - (stats?.activeBorrows || 12));
-  const maxBorrowLimit = settings?.maxBorrowLimit || 5;
+  const onlineReaders = stats?.onlineReaders || 24;
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!subEmail.trim() || !subEmail.includes('@')) {
+      showToast('Vui lòng nhập địa chỉ email hợp lệ.', 'warning', 2200);
+      return;
+    }
+    showToast(`Đã đăng ký nhận bản tin sách mới cho ${subEmail.trim()}!`, 'success', 3000);
+    setSubEmail('');
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer
-      style={{
-        background: 'var(--bg-card)',
-        color: 'var(--text-main)',
-        padding: '48px 40px 24px',
-        marginTop: '80px',
-        position: 'relative',
-        fontSize: '0.85rem',
-        borderTop: '1px solid var(--border)',
-        boxShadow: 'var(--shadow-sm)',
-      }}
-    >
-      <div className="responsive-footer-grid" style={{ maxWidth: '1420px', margin: '0 auto' }}>
-        {/* Column 1: Brand & Mission */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-            <div
-              style={{
-                background: 'var(--primary)',
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <BookOpen size={20} color="#ffffff" />
-            </div>
-            <span
-              style={{
-                fontSize: '1.2rem',
-                fontWeight: '900',
-                letterSpacing: '-0.02em',
-                color: 'var(--text-main)',
-              }}
-            >
-              {siteTitle}{' '}
-              <span style={{ color: 'var(--primary)', fontSize: '0.8rem', fontWeight: '700' }}>
-                UNIVERSITY
-              </span>
-            </span>
-          </div>
-
-          <p
-            style={{
-              color: 'var(--text-muted)',
-              fontSize: '0.825rem',
-              lineHeight: '1.6',
-              marginBottom: '18px',
-              maxWidth: '340px',
-            }}
-          >
-            Trung tâm Thông tin – Thư viện Đại học cung cấp nguồn học liệu học thuật, giáo trình chuyên ngành,
-            luận văn và cơ sở dữ liệu nghiên cứu phục vụ giảng viên, học viên và sinh viên.
-          </p>
-
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary, var(--text-main))',
-            }}
-          >
-            <div>
-              <strong>Địa chỉ:</strong> {address}
-            </div>
-            <div>
-              <strong>Hotline:</strong> {phone} | <strong>Email:</strong> {email}
-            </div>
-          </div>
-        </div>
-
-        {/* Column 2: Reader Services & Support */}
-        <div>
-          <h4
-            style={{
-              fontSize: '0.9rem',
-              fontWeight: '800',
-              marginBottom: '14px',
-              color: 'var(--text-main)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            Dịch Vụ &amp; Hỗ Trợ Độc Giả
-          </h4>
-          <ul
-            style={{
-              listStyle: 'none',
-              padding: 0,
-              margin: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              color: 'var(--text-muted)',
-            }}
-          >
-            <li>
-              <span
-                style={{ color: 'var(--primary)', cursor: 'pointer', fontWeight: '600' }}
-                onClick={() => onOpenPolicy('rules')}
-              >
-                ▸ Hướng dẫn tra cứu &amp; Mượn trả sách
-              </span>
-            </li>
-            <li>
-              <span
-                style={{ color: 'var(--text-muted)', cursor: 'pointer' }}
-                onClick={() => onOpenPolicy('rules')}
-              >
-                ▸ Nội quy &amp; Quy chế Thư viện
-              </span>
-            </li>
-            <li>
-              <span
-                style={{ color: 'var(--text-muted)', cursor: 'pointer' }}
-                onClick={() => onOpenPolicy('privacy')}
-              >
-                ▸ Chính sách bảo mật thông tin độc giả
-              </span>
-            </li>
-            <li>
-              <span
-                style={{ color: 'var(--text-muted)', cursor: 'pointer' }}
-                onClick={() => onOpenPolicy('copyright')}
-              >
-                ▸ Bản quyền học liệu &amp; Sở hữu trí tuệ
-              </span>
-            </li>
-            <li>
-              <span
-                style={{ color: 'var(--text-muted)', cursor: 'pointer' }}
-                onClick={() => onOpenPolicy('rules')}
-              >
-                ▸ Đăng ký phòng học nhóm &amp; Không gian đọc
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 3: Trust & Regulatory Seals */}
-        <div>
-          <h4
-            style={{
-              fontSize: '0.9rem',
-              fontWeight: '800',
-              marginBottom: '14px',
-              color: 'var(--text-main)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            Chứng Nhận Pháp Lý
-          </h4>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {settings?.moitVerificationEnabled !== false ? (
-              <>
-                <div
-                  onClick={() => onOpenPolicy('moit')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    background: 'var(--bg-elevated)',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    boxShadow: 'var(--shadow-sm)',
-                    border: '1px solid #dc2626',
-                    width: 'fit-content',
-                  }}
-                  title="Đã đăng ký cổng dịch vụ học liệu số với Bộ Công Thương"
-                >
-                  <div
-                    style={{
-                      background: '#dc2626',
-                      color: 'white',
-                      borderRadius: '50%',
-                      width: '20px',
-                      height: '20px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: '900',
-                      fontSize: '11px',
-                    }}
-                  >
-                    ✓
-                  </div>
-                  <div style={{ textAlign: 'left', lineHeight: '1.1' }}>
-                    <div style={{ fontSize: '0.625rem', fontWeight: '800', color: '#dc2626' }}>
-                      ĐÃ ĐĂNG KÝ
-                    </div>
-                    <div style={{ fontSize: '0.675rem', fontWeight: '900', color: 'var(--text-main)' }}>
-                      BỘ CÔNG THƯƠNG
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => onOpenPolicy('moit')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    background: 'var(--bg-elevated)',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    boxShadow: 'var(--shadow-sm)',
-                    border: '1px solid #0284c7',
-                    width: 'fit-content',
-                  }}
-                  title="Đã thông báo website cung ứng dịch vụ với Bộ Công Thương"
-                >
-                  <div
-                    style={{
-                      background: '#0284c7',
-                      color: 'white',
-                      borderRadius: '50%',
-                      width: '20px',
-                      height: '20px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: '900',
-                      fontSize: '11px',
-                    }}
-                  >
-                    ✓
-                  </div>
-                  <div style={{ textAlign: 'left', lineHeight: '1.1' }}>
-                    <div style={{ fontSize: '0.625rem', fontWeight: '800', color: '#0284c7' }}>
-                      ĐÃ THÔNG BÁO
-                    </div>
-                    <div style={{ fontSize: '0.675rem', fontWeight: '900', color: 'var(--text-main)' }}>
-                      BỘ CÔNG THƯƠNG
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div
-                style={{
-                  color: 'var(--text-muted)',
-                  fontSize: '0.785rem',
-                  fontStyle: 'italic',
-                  background: 'var(--bg-elevated)',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: '1px dashed var(--border)',
-                }}
-              >
-                ○ Huy hiệu Bộ Công Thương đang tạm ẩn theo cấu hình Quản trị viên.
-              </div>
-            )}
-
-            <div
-              onClick={() => onOpenPolicy('moit')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'var(--success-bg)',
-                padding: '6px 10px',
-                borderRadius: '6px',
-                border: '1px solid var(--success-border)',
-                cursor: 'pointer',
-                width: 'fit-content',
-              }}
-            >
-              <ShieldCheck size={15} color="var(--success-text)" />
-              <span style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--success-text)' }}>
-                Chuẩn Thư Viện Đại Học Quốc Gia
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Column 4: Real-World Library Operating Information */}
-        <div>
-          <h4
-            style={{
-              fontSize: '0.9rem',
-              fontWeight: '800',
-              marginBottom: '14px',
-              color: 'var(--text-main)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            Thông Tin Hoạt Động Thư Viện
-          </h4>
-
-          <div
-            className="surface-card"
-            style={{
-              padding: '14px',
-              borderRadius: '12px',
-              background: 'var(--bg-elevated)',
-              border: '1px solid var(--border)',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '0.8rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Giờ mở cửa</span>
-                <strong style={{ color: 'var(--text-main)', textAlign: 'right' }}>{openingHours}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Tổng học liệu</span>
-                <strong style={{ color: 'var(--primary-text)' }}>
-                  {totalBooks} đầu sách • {totalCopies} bản
-                </strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Sách sẵn sàng mượn</span>
-                <strong style={{ color: 'var(--success-text)' }}>{availableCopies} bản</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Hỗ trợ mượn tối đa</span>
-                <strong style={{ color: 'var(--warning-text)' }}>
-                  {maxBorrowLimit} cuốn / {settings?.defaultBorrowDays || 14} ngày
-                </strong>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  paddingTop: '6px',
-                  borderTop: '1px solid var(--border)',
-                }}
-              >
-                <span style={{ color: 'var(--text-muted)' }}>Không gian đọc</span>
-                <span style={{ color: 'var(--success-text)', fontWeight: '700', textAlign: 'right' }}>
-                  Tầng 1 – Tầng 4 • Tự học &amp; Nhóm
-                </span>
-              </div>
-            </div>
-          </div>
+    <footer>
+      {/* Red Newsletter Strip (Fahasa style) */}
+      <div className="st-newsletter">
+        <div className="st-container st-newsletter-inner">
+          <h3>
+            <Mail size={20} />
+            ĐĂNG KÝ NHẬN BẢN TIN SÁCH MỚI &amp; ƯU ĐÃI MỖI TUẦN
+          </h3>
+          <form onSubmit={handleSubscribe}>
+            <input
+              type="email"
+              placeholder="Nhập địa chỉ email của bạn..."
+              value={subEmail}
+              onChange={(e) => setSubEmail(e.target.value)}
+              aria-label="Email đăng ký bản tin"
+            />
+            <button type="submit">
+              <Send size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+              Đăng ký
+            </button>
+          </form>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div
-        style={{
-          maxWidth: '1420px',
-          margin: '32px auto 0',
-          paddingTop: '20px',
-          borderTop: '1px solid var(--border)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '14px',
-        }}
-      >
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          © 2026 Trung tâm Thông tin – Thư viện Đại học {siteTitle}. Mọi quyền được bảo lưu.
+      {/* Main White 4-Column Store Footer */}
+      <div className="st-footer">
+        <div className="st-container st-footer-grid">
+          {/* Column 1: Brand & Contact */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <div className="st-logo-mark" style={{ width: 38, height: 38 }}>
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <div className="st-logo-title" style={{ fontSize: '1.2rem' }}>
+                  {siteTitle}
+                </div>
+                <div className="st-logo-sub">{siteSubtitle}</div>
+              </div>
+            </div>
+
+            <div className="st-footer-contact">
+              <MapPin size={16} color="#c92127" style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{address}</span>
+            </div>
+            <div className="st-footer-contact">
+              <Phone size={15} color="#c92127" style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>Hotline: <strong>{phone}</strong></span>
+            </div>
+            <div className="st-footer-contact">
+              <Mail size={15} color="#c92127" style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{email}</span>
+            </div>
+            <div className="st-footer-contact">
+              <Clock size={15} color="#c92127" style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{openingHours}</span>
+            </div>
+
+            <div className="st-footer-stats">
+              <div>
+                <b>{totalBooks}+</b>
+                <span>Đầu sách</span>
+              </div>
+              <div>
+                <b>{totalCopies}+</b>
+                <span>Bản in</span>
+              </div>
+              <div>
+                <b>{onlineReaders}</b>
+                <span>Đang đọc</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Column 2: Dịch vụ */}
+          <div>
+            <h4>Dịch vụ độc giả</h4>
+            <ul>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('rules')}>
+                  Nội quy &amp; Biểu phí mượn sách
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('hours')}>
+                  Giờ mở cửa &amp; Vị trí quầy sách
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('privacy')}>
+                  Chính sách bảo mật thông tin
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('faq')}>
+                  Hướng dẫn mượn &amp; Gia hạn online
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Hỗ trợ */}
+          <div>
+            <h4>Hỗ trợ &amp; Chính sách</h4>
+            <ul>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('faq')}>
+                  Câu hỏi thường gặp (FAQ)
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('rules')}>
+                  Chính sách đổi trả &amp; Bồi hoàn
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onOpenPolicy && onOpenPolicy('privacy')}>
+                  Điều khoản sử dụng hệ thống
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={scrollToTop}>
+                  <ArrowUp size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                  Về đầu trang
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Payment & Verification */}
+          <div>
+            <h4>Thanh toán &amp; Chứng nhận</h4>
+            <p style={{ margin: '0 0 8px', lineHeight: 1.55, color: '#666' }}>
+              Hỗ trợ thanh toán phí mượn &amp; gia hạn tự động 24/7 qua mã QR ngân hàng.
+            </p>
+            <div className="st-pay-logos">
+              <span style={{ color: '#0b74e5', borderColor: '#bfdbfe' }}>SePay VietQR</span>
+              <span style={{ color: '#7c3aed', borderColor: '#ddd6fe' }}>TPBank 24/7</span>
+              <span style={{ color: '#c92127', borderColor: '#fecaca' }}>VNPay</span>
+              <span>Tiền mặt quầy</span>
+            </div>
+
+            {settings?.moitVerificationEnabled !== false && (
+              <div
+                style={{
+                  marginTop: 14,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  background: '#ecfdf5',
+                  border: '1px solid #a7f3d0',
+                  color: '#065f46',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                }}
+              >
+                <ShieldCheck size={18} color="#059669" />
+                Hệ thống Thư viện Số xác thực an toàn
+              </div>
+            )}
+          </div>
         </div>
 
-        <button
-          onClick={scrollToTop}
-          title="Lên đầu trang"
-          className="btn btn-outline"
-          style={{
-            padding: '6px 14px',
-            fontSize: '0.75rem',
-            fontWeight: '700',
-            borderRadius: '8px',
-          }}
-        >
-          <ArrowUp size={13} /> Lên đầu trang
-        </button>
+        <div className="st-container st-footer-bottom">
+          <span>
+            © {new Date().getFullYear()} {siteTitle}. Hệ thống Quản lý &amp; Cho thuê Sách Trực tuyến.
+          </span>
+          <span>Phí mượn tiêu chuẩn: 2.000đ/ngày • Tối đa {settings?.maxBorrowLimit || 5} cuốn/độc giả</span>
+        </div>
       </div>
     </footer>
   );

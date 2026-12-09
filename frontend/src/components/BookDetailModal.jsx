@@ -10,15 +10,21 @@ import {
   Send,
   CheckCircle2,
   Volume2,
-  VolumeX,
   Square,
   Quote,
   Copy,
   Heart,
+  ShoppingBag,
+  ShieldCheck,
+  QrCode,
+  RefreshCw,
 } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import { GET_BOOK_BY_ID, ADD_REVIEW } from '../services/graphqlQueries';
 import { showToast } from './Toast';
+
+const FALLBACK_COVER =
+  'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&auto=format&fit=crop&q=80';
 
 export default function BookDetailModal({
   bookId,
@@ -34,7 +40,7 @@ export default function BookDetailModal({
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState(false);
-  const [citationFormat, setCitationFormat] = useState('APA'); // APA, IEEE, BIBTEX
+  const [citationFormat, setCitationFormat] = useState('APA');
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
@@ -63,74 +69,60 @@ export default function BookDetailModal({
 
   const handleToggleSpeech = () => {
     if (!window.speechSynthesis) {
-      showToast('Trình duyệt của bạn không hỗ trợ đọc giọng nói (SpeechSynthesis).', 'warning');
+      showToast('Trình duyệt không hỗ trợ đọc giọng nói.', 'warning');
       return;
     }
-
     if (isSpeaking) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
-      showToast('Đã dừng đọc tóm tắt sách.', 'info', 1800);
       return;
     }
-
     window.speechSynthesis.cancel();
-    const speechText = `Tài liệu: ${book.title}. Tác giả: ${
-      book.author?.name || 'Chưa rõ'
-    }. Chuyên ngành: ${book.category?.name || 'Học thuật'}. Xuất bản năm ${
-      book.publishYear || 2024
-    }. Tóm tắt nội dung: ${book.description || 'Tài liệu nghiên cứu và học tập tại thư viện.'}`;
-
+    const speechText = `Sách: ${book.title}. Tác giả: ${book.author?.name || 'Nhiều tác giả'}. Thể loại: ${
+      book.category?.name || 'Tổng hợp'
+    }. Năm xuất bản ${book.publishYear || 2024}. Tóm tắt: ${book.description || ''}`;
     const utterance = new SpeechSynthesisUtterance(speechText);
     utterance.lang = 'vi-VN';
-    utterance.rate = 1.0;
-
-    const voices = window.speechSynthesis.getVoices();
-    const viVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('vi'));
+    const viVoice = window.speechSynthesis
+      .getVoices()
+      .find((v) => v.lang && v.lang.toLowerCase().includes('vi'));
     if (viVoice) utterance.voice = viVoice;
-
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
-
     window.speechSynthesis.speak(utterance);
-    showToast('🔊 Đang phát tóm tắt âm thanh tài liệu...', 'info', 2500);
   };
 
   const getFormattedCitation = () => {
     if (!book) return '';
     const author = book.author?.name || 'Tác giả';
     const year = book.publishYear || 2024;
-    const title = book.title || 'Tài liệu học thuật';
-    const publisher = book.publisher?.name || 'Nhà xuất bản Đại học';
+    const title = book.title || 'Tài liệu';
+    const publisher = book.publisher?.name || 'NXB Tổng Hợp';
     const isbn = book.isbn || '978-604-000-000-0';
-
     if (citationFormat === 'IEEE') {
       return `[1] ${author}, "${title}," ${publisher}, ${year}, ISBN: ${isbn}.`;
     }
     if (citationFormat === 'BIBTEX') {
-      const citeKey = `${author.split(' ').pop()?.toLowerCase() || 'author'}${year}`;
-      return `@book{${citeKey},\n  author    = {${author}},\n  title     = {${title}},\n  publisher = {${publisher}},\n  year      = {${year}},\n  isbn      = {${isbn}}\n}`;
+      const citeKey = `${author.split(' ').pop()?.toLowerCase() || 'book'}${year}`;
+      return `@book{${citeKey},\n  author = {${author}},\n  title = {${title}},\n  publisher = {${publisher}},\n  year = {${year}},\n  isbn = {${isbn}}\n}`;
     }
-    // Default APA 7th
     return `${author} (${year}). ${title}. ${publisher}. ISBN: ${isbn}.`;
   };
 
   const handleCopyCitation = () => {
-    const text = getFormattedCitation();
-    navigator.clipboard.writeText(text);
-    showToast(`Đã sao chép trích dẫn chuẩn ${citationFormat} vào bộ nhớ tạm!`, 'success', 2500);
+    navigator.clipboard.writeText(getFormattedCitation());
+    showToast(`Đã sao chép trích dẫn chuẩn ${citationFormat}!`, 'success', 2200);
   };
 
   const handleAddReview = async (e) => {
     e.preventDefault();
     if (!comment.trim()) return;
-
     try {
       await graphqlQuery(ADD_REVIEW, { bookId, rating: parseInt(rating, 10), comment });
       setComment('');
       setReviewSuccess(true);
-      showToast('Đã gửi nhận xét và đánh giá sách thành công!', 'success');
+      showToast('Đã gửi đánh giá sách thành công!', 'success');
       setTimeout(() => setReviewSuccess(false), 3000);
       loadBookDetail();
     } catch (err) {
@@ -138,541 +130,495 @@ export default function BookDetailModal({
     }
   };
 
-  if (!isOpen || !book) return null;
+  if (!isOpen) return null;
+
+  const isSaved = book && wishlistIds.includes(String(book.id));
+  const isAvailable = (book?.availableCopies ?? 0) > 0;
+  const coverPrice = Number(book?.price || 150000);
+  const numericId = Number(book?.id) || 1;
+  const discount = 10 + ((numericId * 5) % 16);
+  const salePrice = Math.round((coverPrice * (100 - discount)) / 100 / 1000) * 1000;
 
   return (
     <div
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 100,
-        background: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(8px)',
+        zIndex: 140,
+        background: 'rgba(15, 23, 42, 0.65)',
+        backdropFilter: 'blur(4px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '16px',
+        padding: '14px',
       }}
+      onClick={onClose}
     >
       <div
         className="modal-responsive-card animate-fade-in"
         style={{
           width: '100%',
-          maxWidth: '780px',
-          maxHeight: '90vh',
+          maxWidth: '940px',
+          maxHeight: '92vh',
           overflowY: 'auto',
+          background: '#fff',
+          borderRadius: '14px',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)',
           position: 'relative',
-          background: 'var(--bg-card)',
-          borderRadius: '20px',
-          border: '1px solid var(--border)',
-          boxShadow: 'var(--shadow-xl)',
-          color: 'var(--text-main)',
+          color: '#1f1f1f',
         }}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
+        {/* Top Close Bar */}
+        <div
           style={{
-            position: 'absolute',
-            top: '20px',
-            right: '20px',
-            background: 'var(--bg-elevated)',
-            border: '1px solid var(--border)',
-            color: 'var(--text-muted)',
-            cursor: 'pointer',
-            padding: '6px',
-            borderRadius: '50%',
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+            background: '#fff',
+            borderBottom: '1px solid #ececec',
+            padding: '12px 18px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'background 0.2s ease',
-            zIndex: 10,
+            justifyContent: 'space-between',
           }}
         >
-          <X size={18} />
-        </button>
-
-        <div className="responsive-modal-2col">
-          {/* Cover & Fast Stats */}
-          <div>
-            <img
-              src={
-                book.coverImage ||
-                'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'
-              }
-              alt={book.title}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src =
-                  'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500';
-              }}
-              style={{
-                width: '100%',
-                height: '330px',
-                objectFit: 'cover',
-                borderRadius: '12px',
-                boxShadow: 'var(--shadow-md)',
-              }}
-            />
-            <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>
-                  Vị trí kệ sách:
-                </span>
-                <span
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    background: 'var(--success-bg)',
-                    color: 'var(--success-text)',
-                    border: '1px solid var(--success-border)',
-                    padding: '3px 9px',
-                    borderRadius: '6px',
-                    fontWeight: '700',
-                    fontSize: '0.76rem',
-                  }}
-                >
-                  <MapPin size={12} /> {book.shelfLocation || 'Kệ A-01'}
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>
-                  Tình trạng kho:
-                </span>
-                <span
-                  style={{
-                    padding: '3px 9px',
-                    borderRadius: '6px',
-                    fontWeight: '700',
-                    fontSize: '0.76rem',
-                    backgroundColor: book.availableCopies > 0 ? 'var(--success-bg)' : 'var(--danger-bg)',
-                    color: book.availableCopies > 0 ? 'var(--success-text)' : 'var(--danger-text)',
-                    border: book.availableCopies > 0 ? '1px solid var(--success-border)' : '1px solid var(--danger-border)',
-                  }}
-                >
-                  {book.availableCopies > 0
-                    ? `Còn ${book.availableCopies}/${book.totalCopies} cuốn`
-                    : 'Hết sách'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Details & Actions */}
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-              <span className="badge badge-primary">
-                {book.category?.name || 'Giáo trình chung'}
-              </span>
-              <div
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: '#777' }}>
+            <BookOpen size={16} color="#c92127" />
+            <span>{book?.category?.name || 'Chi tiết sách'}</span>
+            {book?.shelfLocation && (
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  color: 'var(--rating-text)',
-                  background: 'var(--rating-bg)',
-                  border: '1px solid var(--rating-border)',
+                  background: '#fdecec',
+                  color: '#c92127',
+                  fontWeight: 700,
                   padding: '2px 8px',
-                  borderRadius: '6px',
-                  fontSize: '0.8rem',
-                  fontWeight: '700',
+                  borderRadius: 999,
+                  fontSize: '0.72rem',
                 }}
               >
-                <Star size={14} fill="var(--rating-star)" color="var(--rating-star)" /> {book.rating || 5.0} / 5.0
-              </div>
-            </div>
+                {book.shelfLocation}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng chi tiết sách"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: '999px',
+              border: '1px solid #e5e5e5',
+              background: '#fafafa',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#444',
+            }}
+          >
+            <X size={18} />
+          </button>
+        </div>
 
-            <h2
-              className="editorial-heading"
-              style={{
-                fontSize: '1.65rem',
-                fontWeight: '700',
-                color: 'var(--text-main)',
-                marginBottom: '12px',
-                lineHeight: '1.3',
-              }}
-            >
-              {book.title}
-            </h2>
-
-            {/* Author, Publisher, Year */}
+        {loading || !book ? (
+          <div style={{ padding: 48, textAlign: 'center', color: '#777' }}>
+            Đang tải thông tin ấn phẩm...
+          </div>
+        ) : (
+          <div style={{ padding: '20px 22px 26px' }}>
+            {/* Top Product Split Layout (Fahasa Style) */}
             <div
               style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '16px',
-                color: 'var(--text-muted)',
-                fontSize: '0.85rem',
-                marginBottom: '18px',
-                fontWeight: '600',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                gap: 24,
+                alignItems: 'start',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <User size={15} color="var(--primary)" />{' '}
-                <span>{book.author?.name || 'Tác giả'}</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Building size={15} color="var(--primary)" />{' '}
-                <span>{book.publisher?.name || 'NXB'}</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Calendar size={15} color="var(--primary)" />{' '}
-                <span>Năm XB: {book.publishYear || 2024}</span>
-              </div>
-            </div>
-
-            {/* Book Description Box */}
-            <div style={{ marginBottom: '18px' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: '6px',
-                  gap: '8px',
-                }}
-              >
-                <h4
+              {/* Left: Cover + Quick Buttons */}
+              <div>
+                <div
                   style={{
-                    fontSize: '0.9rem',
-                    fontWeight: '800',
-                    color: 'var(--text-main)',
-                    margin: 0,
+                    background: '#fafafa',
+                    border: '1px solid #eee',
+                    borderRadius: 12,
+                    padding: 20,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    position: 'relative',
                   }}
                 >
-                  Tóm tắt nội dung:
-                </h4>
+                  <img
+                    src={book.coverImage || FALLBACK_COVER}
+                    alt={book.title}
+                    style={{
+                      width: '100%',
+                      maxWidth: 230,
+                      aspectRatio: '2 / 3',
+                      objectFit: 'cover',
+                      borderRadius: 6,
+                      boxShadow: '8px 10px 24px rgba(0,0,0,0.22)',
+                    }}
+                  />
+                  {isAvailable && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 12,
+                        right: 12,
+                        background: '#c92127',
+                        color: '#fff',
+                        fontWeight: 800,
+                        fontSize: '0.8rem',
+                        padding: '4px 10px',
+                        borderRadius: 8,
+                      }}
+                    >
+                      -{discount}%
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="st-btn st-btn-red"
+                    style={{ flex: 1, padding: '11px 14px', fontSize: '0.92rem' }}
+                    disabled={!isAvailable}
+                    onClick={() => onBorrowClick && onBorrowClick(book)}
+                  >
+                    <ShoppingBag size={17} />
+                    {isAvailable ? 'Mượn Sách Ngay' : 'Tạm Hết Sách'}
+                  </button>
+                  {onToggleWishlist && (
+                    <button
+                      type="button"
+                      className="st-btn st-btn-outline"
+                      style={{ padding: '11px 13px' }}
+                      onClick={(e) => onToggleWishlist(book, e)}
+                      title={isSaved ? 'Bỏ lưu yêu thích' : 'Lưu vào yêu thích'}
+                    >
+                      <Heart size={18} fill={isSaved ? '#c92127' : 'none'} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Audio TTS Button */}
                 <button
                   type="button"
                   onClick={handleToggleSpeech}
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '5px 12px',
-                    borderRadius: '999px',
-                    border: isSpeaking ? '1px solid var(--danger-border)' : '1px solid var(--border)',
-                    background: isSpeaking ? 'var(--danger-bg)' : 'var(--bg-elevated)',
-                    color: isSpeaking ? 'var(--danger-text)' : 'var(--primary-text)',
-                    fontSize: '0.78rem',
-                    fontWeight: '700',
+                    marginTop: 8,
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #e5e5e5',
+                    background: isSpeaking ? '#fdecec' : '#fafafa',
+                    color: isSpeaking ? '#c92127' : '#444',
+                    fontWeight: 700,
+                    fontSize: '0.82rem',
                     cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
                   }}
                 >
-                  {isSpeaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
-                  {isSpeaking ? 'Dừng đọc' : 'Nghe tóm tắt sách'}
+                  {isSpeaking ? <Square size={14} /> : <Volume2 size={15} />}
+                  {isSpeaking ? 'Dừng đọc tóm tắt' : 'Nghe tóm tắt sách (Audio AI)'}
                 </button>
               </div>
-              <p
-                style={{
-                  fontSize: '0.875rem',
-                  color: 'var(--text-muted)',
-                  lineHeight: '1.65',
-                  background: 'var(--bg-elevated)',
-                  border: '1px solid var(--border)',
-                  padding: '14px 18px',
-                  borderRadius: '10px',
-                  margin: 0,
-                }}
-              >
-                {book.description || 'Chưa có mô tả chi tiết cho cuốn sách này.'}
-              </p>
-            </div>
 
-            {/* Academic Citation Generator (APA 7th, IEEE, BibTeX) */}
-            <div
-              style={{
-                marginBottom: '20px',
-                background: 'var(--bg-elevated)',
-                border: '1px solid var(--border)',
-                borderRadius: '10px',
-                padding: '12px 14px',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '8px',
-                  marginBottom: '8px',
-                }}
-              >
-                <span
+              {/* Right: Product Info, Price Box, Policies */}
+              <div>
+                <h2 style={{ margin: '0 0 8px', fontSize: '1.4rem', fontWeight: 900, lineHeight: 1.3 }}>
+                  {book.title}
+                </h2>
+
+                <div
                   style={{
-                    display: 'inline-flex',
+                    display: 'flex',
                     alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '0.8rem',
-                    fontWeight: '800',
-                    color: 'var(--text-main)',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                    fontSize: '0.84rem',
+                    color: '#555',
+                    marginBottom: 14,
                   }}
                 >
-                  <Quote size={14} color="var(--primary-text)" /> Trích dẫn học thuật
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#f7b500', fontWeight: 800 }}>
+                    <Star size={15} fill="#f7b500" color="#f7b500" />
+                    <span style={{ color: '#222' }}>{Number(book.rating || 4.8).toFixed(1)}</span>
+                  </span>
+                  <span style={{ color: '#ccc' }}>|</span>
+                  <span>{book.reviews?.length || 0} đánh giá</span>
+                  <span style={{ color: '#ccc' }}>|</span>
+                  <span style={{ color: isAvailable ? '#0f9d58' : '#dc2626', fontWeight: 700 }}>
+                    {isAvailable
+                      ? `Còn ${book.availableCopies}/${book.totalCopies} bản trên kệ`
+                      : 'Tạm hết bản in'}
+                  </span>
+                </div>
+
+                {/* Red/Warm Price Box */}
+                <div
+                  style={{
+                    background: 'linear-gradient(90deg, #fff5f5, #fffaf0)',
+                    border: '1px solid #fecaca',
+                    borderRadius: 12,
+                    padding: '14px 16px',
+                    marginBottom: 16,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '1.65rem', fontWeight: 900, color: '#c92127' }}>
+                      {salePrice.toLocaleString('vi-VN')}đ
+                    </span>
+                    <span style={{ color: '#999', textDecoration: 'line-through', fontSize: '0.95rem' }}>
+                      {coverPrice.toLocaleString('vi-VN')}đ
+                    </span>
+                    <span
+                      style={{
+                        background: '#c92127',
+                        color: '#fff',
+                        fontWeight: 800,
+                        fontSize: '0.72rem',
+                        padding: '2px 7px',
+                        borderRadius: 6,
+                      }}
+                    >
+                      -{discount}%
+                    </span>
+                  </div>
+                  <div style={{ marginTop: 6, fontSize: '0.82rem', color: '#7f1d1d', fontWeight: 600 }}>
+                    Phí thuê thư viện: <strong style={{ color: '#c92127' }}>2.000đ / ngày</strong> (14 ngày chỉ 28.000đ • Thanh toán SePay VietQR duyệt tự động)
+                  </div>
+                </div>
+
+                {/* Specs Table */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '8px 16px',
+                    fontSize: '0.85rem',
+                    padding: '12px 14px',
+                    background: '#fafafa',
+                    borderRadius: 10,
+                    border: '1px solid #eee',
+                    marginBottom: 14,
+                  }}
+                >
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <User size={14} color="#888" />
+                    <span style={{ color: '#777' }}>Tác giả:</span>
+                    <b style={{ color: '#222' }}>{book.author?.name || 'Nhiều tác giả'}</b>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <Building size={14} color="#888" />
+                    <span style={{ color: '#777' }}>NXB:</span>
+                    <b style={{ color: '#222' }}>{book.publisher?.name || 'NXB Tổng Hợp'}</b>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <Calendar size={14} color="#888" />
+                    <span style={{ color: '#777' }}>Năm XB:</span>
+                    <b style={{ color: '#222' }}>{book.publishYear || 2024}</b>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <MapPin size={14} color="#888" />
+                    <span style={{ color: '#777' }}>Vị trí:</span>
+                    <b style={{ color: '#222' }}>{book.shelfLocation || 'Khu A'}</b>
+                  </div>
+                  <div style={{ gridColumn: '1 / -1', fontSize: '0.8rem', color: '#666' }}>
+                    ISBN: <code style={{ fontFamily: 'var(--font-mono)', color: '#333' }}>{book.isbn || 'N/A'}</code>
+                  </div>
+                </div>
+
+                {/* Bookstore Assurance Badges */}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                  <span style={{ fontSize: '0.75rem', background: '#ecfdf5', color: '#065f46', padding: '4px 10px', borderRadius: 999, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <ShieldCheck size={13} /> Sách chuẩn bản quyền
+                  </span>
+                  <span style={{ fontSize: '0.75rem', background: '#eff6ff', color: '#1e40af', padding: '4px 10px', borderRadius: 999, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <QrCode size={13} /> Duyệt VietQR 5 giây
+                  </span>
+                  <span style={{ fontSize: '0.75rem', background: '#fff7ed', color: '#9a3412', padding: '4px 10px', borderRadius: 999, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <RefreshCw size={13} /> Gia hạn online 7 ngày
+                  </span>
+                </div>
+
+                {/* Description */}
+                <h4 style={{ margin: '0 0 6px', fontSize: '0.92rem', fontWeight: 800 }}>Giới thiệu nội dung</h4>
+                <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.65, color: '#444' }}>
+                  {book.description ||
+                    'Tài liệu chuyên khảo được tuyển chọn kỹ lưỡng trong hệ thống SmartLibrary, hỗ trợ tối đa cho học tập, nghiên cứu và phát triển chuyên môn.'}
+                </p>
+              </div>
+            </div>
+
+            {/* Academic Citation Box */}
+            <div
+              style={{
+                marginTop: 22,
+                padding: 14,
+                borderRadius: 10,
+                background: '#fafafa',
+                border: '1px solid #eee',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+                <strong style={{ fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Quote size={15} color="#c92127" /> Trích dẫn tài liệu tham khảo
+                </strong>
+                <div style={{ display: 'flex', gap: 6 }}>
                   {['APA', 'IEEE', 'BIBTEX'].map((fmt) => (
                     <button
                       key={fmt}
                       type="button"
                       onClick={() => setCitationFormat(fmt)}
                       style={{
-                        padding: '4px 10px',
-                        borderRadius: '6px',
+                        border: '1px solid #ddd',
+                        background: citationFormat === fmt ? '#c92127' : '#fff',
+                        color: citationFormat === fmt ? '#fff' : '#555',
+                        borderRadius: 6,
+                        padding: '3px 9px',
                         fontSize: '0.72rem',
-                        fontWeight: '700',
-                        border:
-                          citationFormat === fmt
-                            ? '1px solid var(--primary)'
-                            : '1px solid var(--border)',
-                        background: citationFormat === fmt ? 'var(--primary)' : 'var(--bg-card)',
-                        color: citationFormat === fmt ? 'var(--on-primary)' : 'var(--text-muted)',
+                        fontWeight: 700,
                         cursor: 'pointer',
                       }}
                     >
-                      {fmt === 'APA' ? 'APA 7' : fmt}
+                      {fmt}
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={handleCopyCitation}
                     style={{
+                      border: '1px solid #c92127',
+                      background: '#fff',
+                      color: '#c92127',
+                      borderRadius: 6,
+                      padding: '3px 10px',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '4px',
-                      padding: '4px 10px',
-                      borderRadius: '6px',
-                      fontSize: '0.74rem',
-                      fontWeight: '700',
-                      border: '1px solid var(--primary-border, var(--border))',
-                      background: 'var(--primary-light)',
-                      color: 'var(--primary-text)',
-                      cursor: 'pointer',
+                      gap: 4,
                     }}
                   >
-                    <Copy size={12} /> Sao chép trích dẫn
+                    <Copy size={12} /> Copy
                   </button>
                 </div>
               </div>
               <pre
                 style={{
                   margin: 0,
-                  padding: '8px 10px',
-                  borderRadius: '6px',
-                  background: 'var(--bg-card)',
-                  border: '1px dashed var(--border)',
-                  fontSize: '0.76rem',
-                  color: 'var(--text-main)',
+                  padding: 10,
+                  borderRadius: 8,
+                  background: '#fff',
+                  border: '1px solid #e5e5e5',
+                  fontSize: '0.78rem',
+                  fontFamily: 'var(--font-mono)',
                   whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  fontFamily: citationFormat === 'BIBTEX' ? 'var(--font-mono)' : 'var(--font-sans)',
-                  lineHeight: 1.5,
+                  color: '#333',
                 }}
               >
                 {getFormattedCitation()}
               </pre>
             </div>
 
-            {/* Borrow & Wishlist Action Buttons */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              <button
-                onClick={() => {
-                  onClose();
-                  onBorrowClick(book);
-                }}
-                disabled={book.availableCopies <= 0}
-                className="btn btn-primary"
-                style={{
-                  flex: 1,
-                  minWidth: '200px',
-                  padding: '13px',
-                  borderRadius: '10px',
-                  fontSize: '0.95rem',
-                  fontWeight: '800',
-                }}
-              >
-                <BookOpen size={18} /> Đăng Ký Mượn Sách
-              </button>
-              {onToggleWishlist && (
-                <button
-                  type="button"
-                  onClick={(e) => onToggleWishlist(book, e)}
-                  className="btn btn-secondary"
+            {/* Reader Reviews */}
+            <div style={{ marginTop: 22, borderTop: '1px solid #eee', paddingTop: 18 }}>
+              <h4 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 800 }}>
+                Đánh giá từ độc giả ({book.reviews?.length || 0})
+              </h4>
+
+              {user && (
+                <form
+                  onSubmit={handleAddReview}
                   style={{
-                    padding: '13px 16px',
-                    borderRadius: '10px',
-                    fontSize: '0.88rem',
-                    fontWeight: '800',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    borderColor: wishlistIds.includes(String(book.id)) ? '#fecdd3' : 'var(--border)',
-                    background: wishlistIds.includes(String(book.id)) ? '#fff1f2' : 'var(--bg-elevated)',
-                    color: wishlistIds.includes(String(book.id)) ? '#e11d48' : 'var(--text-main)',
+                    background: '#fafafa',
+                    border: '1px solid #eee',
+                    borderRadius: 10,
+                    padding: 14,
+                    marginBottom: 16,
                   }}
                 >
-                  <Heart
-                    size={17}
-                    fill={wishlistIds.includes(String(book.id)) ? '#e11d48' : 'none'}
-                    color={wishlistIds.includes(String(book.id)) ? '#e11d48' : 'currentColor'}
-                  />
-                  {wishlistIds.includes(String(book.id)) ? 'Đã lưu' : 'Lưu đọc sau'}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Reviews Section */}
-        <div style={{ borderTop: '1px solid var(--border)', paddingTop: '24px' }}>
-          <h3
-            style={{
-              fontSize: '1.15rem',
-              fontWeight: '800',
-              color: 'var(--text-main)',
-              marginBottom: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            Đánh Giá &amp; Nhận Xét Từ Độc Giả
-            <span className="pill-count">{book.reviews ? book.reviews.length : 0}</span>
-          </h3>
-
-          {user ? (
-            <form
-              onSubmit={handleAddReview}
-              style={{
-                marginBottom: '24px',
-                background: 'var(--bg-elevated)',
-                padding: '16px',
-                borderRadius: '12px',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  marginBottom: '10px',
-                }}
-              >
-                <span style={{ fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: '700' }}>
-                  Chọn số sao:
-                </span>
-                <select
-                  value={rating}
-                  onChange={(e) => setRating(e.target.value)}
-                  className="input-field"
-                  style={{ width: 'auto', fontWeight: '700', fontSize: '0.85rem' }}
-                >
-                  <option value="5">5 sao — Xuất sắc</option>
-                  <option value="4">4 sao — Rất hay</option>
-                  <option value="3">3 sao — Hài lòng</option>
-                  <option value="2">2 sao — Trung bình</option>
-                  <option value="1">1 sao — Cần cải thiện</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <input
-                  type="text"
-                  className="input-field"
-                  placeholder="Viết cảm nghĩ của bạn về cuốn sách này..."
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  required
-                  style={{ flex: 1, padding: '10px 14px', fontSize: '0.85rem' }}
-                />
-                <button type="submit" className="btn btn-primary" style={{ padding: '0 20px' }}>
-                  <Send size={15} /> Gửi
-                </button>
-              </div>
-
-              {reviewSuccess && (
-                <div
-                  style={{
-                    marginTop: '8px',
-                    color: 'var(--success-text)',
-                    fontWeight: '700',
-                    fontSize: '0.825rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <CheckCircle2 size={14} /> Cảm ơn bạn! Đánh giá đã được ghi nhận.
-                </div>
-              )}
-            </form>
-          ) : (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>
-              Vui lòng đăng nhập để gửi đánh giá và nhận xét về cuốn sách.
-            </p>
-          )}
-
-          {/* Reviews List */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {book.reviews && book.reviews.length > 0 ? (
-              book.reviews.map((rev) => (
-                <div
-                  key={rev.id}
-                  style={{
-                    background: 'var(--bg-elevated)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '10px',
-                    padding: '12px 16px',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <img
-                        src={
-                          rev.user?.avatar ||
-                          'https://api.dicebear.com/7.x/bottts/svg?seed=user'
-                        }
-                        alt="User"
-                        style={{ width: '24px', height: '24px', borderRadius: '50%' }}
-                      />
-                      <span
-                        style={{
-                          fontWeight: '800',
-                          fontSize: '0.85rem',
-                          color: 'var(--text-main)',
-                        }}
-                      >
-                        {rev.user?.fullName || 'Độc giả ẩn danh'}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', gap: '2px' }}>
-                      {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} size={13} fill="#f59e0b" color="#f59e0b" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>Chọn số sao:</span>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setRating(s)}
+                          style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 2 }}
+                        >
+                          <Star
+                            size={20}
+                            fill={s <= rating ? '#f7b500' : 'none'}
+                            color={s <= rating ? '#f7b500' : '#ccc'}
+                          />
+                        </button>
                       ))}
                     </div>
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                    {rev.comment}
-                  </p>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input
+                      type="text"
+                      className="input-field"
+                      placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này..."
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      style={{ flex: 1 }}
+                    />
+                    <button type="submit" className="st-btn st-btn-red">
+                      <Send size={15} /> Gửi
+                    </button>
+                  </div>
+                  {reviewSuccess && (
+                    <div style={{ marginTop: 8, color: '#0f9d58', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <CheckCircle2 size={14} /> Cảm ơn bạn đã đánh giá!
+                    </div>
+                  )}
+                </form>
+              )}
+
+              {(!book.reviews || book.reviews.length === 0) ? (
+                <p style={{ color: '#888', fontSize: '0.85rem', margin: 0 }}>
+                  Chưa có nhận xét nào cho cuốn sách này. Hãy là người đầu tiên đánh giá!
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {book.reviews.map((rev) => (
+                    <div
+                      key={rev.id}
+                      style={{
+                        padding: 12,
+                        borderRadius: 10,
+                        border: '1px solid #f0f0f0',
+                        background: '#fff',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                        <strong style={{ fontSize: '0.86rem' }}>{rev.user?.fullName || 'Độc giả'}</strong>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: '#f7b500', fontSize: '0.8rem', fontWeight: 700 }}>
+                          <Star size={13} fill="#f7b500" color="#f7b500" /> {rev.rating}.0
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#444', lineHeight: 1.5 }}>
+                        {rev.comment}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))
-            ) : (
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontStyle: 'italic' }}>
-                Chưa có đánh giá nào cho sách này. Hãy là người đầu tiên nhận xét!
-              </p>
-            )}
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

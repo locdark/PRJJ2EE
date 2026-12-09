@@ -44,6 +44,7 @@ function isAdminOrLibrarian(u) {
 }
 
 const THEME_LIST = [
+  'fahasa-red',
   'emerald-scholar',
   'oxford-navy',
   'modern-dark',
@@ -52,6 +53,7 @@ const THEME_LIST = [
 ];
 
 const THEME_LABELS = {
+  'fahasa-red': 'Nhà Sách Đỏ (Fahasa)',
   'emerald-scholar': 'Ngọc bích Học thuật',
   'oxford-navy': 'Oxford Hải quân',
   'modern-dark': 'Tối Hiện đại',
@@ -85,7 +87,7 @@ export default function App() {
   const [settings, setSettings] = useState(null);
   const [systemStats, setSystemStats] = useState(null);
   const [currentTheme, setCurrentTheme] = useState(
-    () => localStorage.getItem('libtech_user_theme') || 'emerald-scholar'
+    () => localStorage.getItem('libtech_user_theme') || 'fahasa-red'
   );
   const [fontScale, setFontScale] = useState(
     () => localStorage.getItem('libtech_font_scale') || '100%'
@@ -382,10 +384,8 @@ export default function App() {
         const userPrefTheme = localStorage.getItem('libtech_user_theme');
         if (userPrefTheme && THEME_LIST.includes(userPrefTheme)) {
           applyTheme(userPrefTheme);
-        } else if (data.themeName && THEME_LIST.includes(data.themeName)) {
-          applyTheme(data.themeName);
         } else {
-          applyTheme('emerald-scholar');
+          applyTheme('fahasa-red');
         }
 
         // Kiểm tra hiển thị Popup thông báo bản tin
@@ -403,7 +403,7 @@ export default function App() {
     } catch (err) {
       console.error('Lỗi tải cấu hình hệ thống:', err);
       const userPrefTheme = localStorage.getItem('libtech_user_theme');
-      applyTheme(userPrefTheme && THEME_LIST.includes(userPrefTheme) ? userPrefTheme : 'emerald-scholar');
+      applyTheme(userPrefTheme && THEME_LIST.includes(userPrefTheme) ? userPrefTheme : 'fahasa-red');
     }
   };
 
@@ -543,6 +543,8 @@ export default function App() {
             showToast(`Đã điều chỉnh cỡ chữ hiển thị: ${scale}`, 'info', 1800);
           }}
           onQuickSearch={handleQuickSearch}
+          onGoCatalog={handleGoCatalog}
+          onSelectBook={(b) => setSelectedBookForDetail(b)}
           onOpenPolicy={handleOpenPolicy}
           borrowCartCount={activeBorrowCount}
           wishlistCount={wishlistIds.length}
@@ -555,6 +557,10 @@ export default function App() {
         {currentView === 'home' && (
           <HomeView
             onSelectBook={(b) => setSelectedBookForDetail(b)}
+            onBorrowClick={(b) => {
+              if (!user) setAuthModalOpen(true);
+              else setSelectedBookForBorrow(b);
+            }}
             onOpenAi={() => setAiModalOpen(true)}
             onGoCatalog={handleGoCatalog}
             settings={settings}
