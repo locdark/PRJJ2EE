@@ -404,7 +404,7 @@ public class AiLibrarianService {
                 .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyPublishers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 
         if (response.statusCode() == 200) {
             JsonNode rootNode = objectMapper.readTree(response.body());
@@ -441,7 +441,7 @@ public class AiLibrarianService {
                     .timeout(Duration.ofSeconds(10))
                     .build();
 
-            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyPublishers.ofString(StandardCharsets.UTF_8));
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resp.statusCode() != 200) {
                 return Map.of(
                         "success", false,
