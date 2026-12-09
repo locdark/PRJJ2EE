@@ -7,6 +7,7 @@ import com.library.service.PermissionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -18,6 +19,7 @@ public class RbacController {
 
     private final PermissionService permissionService;
     private final AuthService authService;
+    private final PasswordEncoder passwordEncoder;
 
     @GetMapping("/me")
     public ResponseEntity<Map<String, Object>> getMyPermissions() {
@@ -102,7 +104,8 @@ public class RbacController {
                 ? Role.valueOf(body.get("role").toUpperCase())
                 : Role.ROLE_COLLABORATOR;
 
-        User created = permissionService.createStaffAccount(fullName, email, password, role, phone);
+        String safePass = (password != null && password.length() >= 6) ? password : "ctv123456";
+        User created = permissionService.createStaffAccount(fullName, email, passwordEncoder.encode(safePass), role, phone);
         return ResponseEntity.ok(permissionService.buildStaffPayload(created));
     }
 }

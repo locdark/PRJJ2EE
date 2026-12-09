@@ -10,7 +10,6 @@ import com.library.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +25,6 @@ public class PermissionService {
     private final RolePermissionRepository rolePermissionRepository;
     private final UserPermissionOverrideRepository overrideRepository;
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
 
     // In-memory cache of role default permissions for O(1) lookup on every request
     private final Map<Role, Set<String>> roleCache = new ConcurrentHashMap<>();
@@ -247,7 +245,7 @@ public class PermissionService {
     }
 
     @Transactional
-    public User createStaffAccount(String fullName, String email, String rawPassword, Role role, String phone) {
+    public User createStaffAccount(String fullName, String email, String encodedPassword, Role role, String phone) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Vui lòng nhập email đăng nhập.");
         }
@@ -255,12 +253,11 @@ public class PermissionService {
             throw new IllegalArgumentException("Email này đã tồn tại trong hệ thống!");
         }
         Role safeRole = role != null ? role : Role.ROLE_COLLABORATOR;
-        String safePass = (rawPassword != null && rawPassword.length() >= 6) ? rawPassword : "ctv123456";
 
         User staff = User.builder()
                 .fullName(fullName != null && !fullName.isBlank() ? fullName.trim() : "Cộng tác viên mới")
                 .email(email.trim().toLowerCase())
-                .password(passwordEncoder.encode(safePass))
+                .password(encodedPassword)
                 .phone(phone != null ? phone.trim() : "")
                 .role(safeRole)
                 .provider("LOCAL")
