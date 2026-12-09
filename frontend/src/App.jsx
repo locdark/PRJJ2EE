@@ -811,6 +811,11 @@ export default function App() {
         isOpen={aiModalOpen}
         onClose={() => setAiModalOpen(false)}
         onSelectBook={(b) => setSelectedBookForDetail(b)}
+        onBorrowClick={(b) => {
+          setAiModalOpen(false);
+          if (!user) setAuthModalOpen(true);
+          else setSelectedBookForBorrow(b);
+        }}
       />
 
       <PolicyModal

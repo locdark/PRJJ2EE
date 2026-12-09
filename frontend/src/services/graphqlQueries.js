@@ -273,8 +273,14 @@ export const AI_CHAT = `
         id
         title
         coverImage
+        price
+        availableCopies
+        totalCopies
         rating
         shelfLocation
+        author {
+          name
+        }
         category {
           name
         }

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, Sparkles, Bot, ArrowRight, Loader2 } from 'lucide-react';
+import { X, Send, Sparkles, Bot, ArrowRight, Loader2, ShoppingBag } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import { AI_CHAT } from '../services/graphqlQueries';
 
@@ -47,17 +47,18 @@ function renderFormattedText(text) {
   });
 }
 
-export default function AiChatbotModal({ isOpen, onClose, onSelectBook }) {
+export default function AiChatbotModal({ isOpen, onClose, onSelectBook, onBorrowClick }) {
   const [messages, setMessages] = useState([
     {
       sender: 'ai',
-      text: 'Xin chào! Tôi là **Trợ lý Học thuật Thư viện Đại học**.\n\nTôi có thể hỗ trợ bạn:\n- Tìm kiếm giáo trình theo môn học, chuyên ngành hoặc mã ISBN\n- Đề xuất tài liệu tham khảo & tóm tắt nội dung học thuật\n- Gợi ý lộ trình đọc sách phục vụ tiểu luận, đồ án và khóa luận tốt nghiệp',
+      text: 'Xin chào! Mình là **Trợ lý Tư vấn Sách & CSKH 24/7** của **SmartLibrary**.\n\nMình có thể giúp bạn ngay:\n- **Gợi ý sách theo nhu cầu, thể loại & ngân sách** (dùng dữ liệu kho thật)\n- **Hướng dẫn đặt mượn & thanh toán SePay VietQR** duyệt tự động 2.000đ/ngày\n- **Giải đáp chính sách**: gia hạn, quá hạn, đổi trả, hỏng/mất sách, sự cố chuyển khoản hoặc kiểm tra phiếu mượn của bạn',
       books: [],
       topics: [
-        'Giáo trình Công nghệ thông tin & Phần mềm',
-        'Sách Trí tuệ nhân tạo & Khoa học dữ liệu',
-        'Kinh tế học & Quản trị khởi nghiệp',
-        'Kỹ năng nghiên cứu & Tư duy phản biện',
+        'Gợi ý sách Lập trình & AI giá dưới 200k',
+        'Hướng dẫn đặt mượn & thanh toán SePay',
+        'Chính sách đổi trả, quá hạn & hỏng mất sách',
+        'Chuyển khoản SePay chưa duyệt phải làm sao?',
+        'Kiểm tra sách tôi đang mượn & hạn trả',
       ],
     },
   ]);
@@ -292,75 +293,63 @@ export default function AiChatbotModal({ isOpen, onClose, onSelectBook }) {
                         gap: '10px',
                       }}
                     >
-                      {msg.books.map((b) => (
-                        <div
-                          key={b.id}
-                          onClick={() => {
-                            if (onSelectBook) onSelectBook(b);
-                            onClose();
-                          }}
-                          className="card-hover-lift"
-                          style={{
-                            background: 'var(--bg-card)',
-                            border: '1px solid var(--border)',
-                            padding: '10px 12px',
-                            borderRadius: '10px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                          }}
-                        >
-                          <img
-                            src={
-                              b.coverImage ||
-                              'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=100'
-                            }
-                            alt={b.title}
-                            style={{
-                              width: '38px',
-                              height: '52px',
-                              objectFit: 'cover',
-                              borderRadius: '4px',
-                              flexShrink: 0,
+                      {msg.books.map((b) => {
+                        const isAvail = (b.availableCopies ?? 1) > 0;
+                        return (
+                          <div
+                            key={b.id}
+                            onClick={() => {
+                              if (onSelectBook) onSelectBook(b);
+                              onClose();
                             }}
-                          />
-                          <div style={{ overflow: 'hidden' }}>
-                            <div
-                              style={{
-                                fontSize: '0.8rem',
-                                fontWeight: '800',
-                                color: 'var(--text-main)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
-                            >
-                              {b.title}
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '0.7rem',
-                                color: 'var(--primary)',
-                                fontWeight: '700',
-                              }}
-                            >
-                              Kệ: {b.shelfLocation || 'Khu A'} • ⭐ {b.rating || 5.0}
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '0.675rem',
-                                color: 'var(--text-muted)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                              }}
-                            >
-                              Xem &amp; Mượn ngay <ArrowRight size={10} />
+                            className="card-hover-lift"
+                            style={{
+                              background: 'var(--bg-card)',
+                              border: '1px solid var(--border)',
+                              padding: '10px 12px',
+                              borderRadius: '10px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '10px',
+                            }}
+                          >
+                            <img
+                              src={b.coverImage || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=100'}
+                              alt={b.title}
+                              style={{ width: '44px', height: '60px', objectFit: 'cover', borderRadius: '5px', flexShrink: 0 }}
+                            />
+                            <div style={{ overflow: 'hidden', flex: 1 }}>
+                              <div style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {b.title}
+                              </div>
+                              <div style={{ fontSize: '0.72rem', color: 'var(--primary)', fontWeight: '800', marginTop: '2px' }}>
+                                {b.price ? `${Number(b.price).toLocaleString('vi-VN')}đ` : 'Thuê 2.000đ/ngày'} • ⭐ {b.rating || 4.8}
+                              </div>
+                              <div style={{ fontSize: '0.68rem', color: isAvail ? '#0f9d58' : '#dc2626', fontWeight: '700', marginTop: '2px' }}>
+                                {isAvail ? `Còn ${b.availableCopies ?? 5} cuốn • ${b.shelfLocation || 'Khu A'}` : 'Tạm hết bản in'}
+                              </div>
+                              <div style={{ marginTop: '5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: '600' }}>
+                                  Chi tiết <ArrowRight size={10} />
+                                </span>
+                                {onBorrowClick && isAvail && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onBorrowClick(b);
+                                    }}
+                                    style={{ border: 'none', background: '#c92127', color: '#fff', fontSize: '0.68rem', fontWeight: '800', padding: '3px 8px', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
+                                  >
+                                    <ShoppingBag size={10} /> Mượn ngay
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
