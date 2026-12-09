@@ -40,7 +40,7 @@ public class User {
     private String address;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 32, columnDefinition = "VARCHAR(32)")
     private Role role;
 
     @Builder.Default

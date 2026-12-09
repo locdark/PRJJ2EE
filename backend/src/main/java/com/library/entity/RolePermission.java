@@ -20,7 +20,7 @@ public class RolePermission {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 32)
+    @Column(nullable = false, length = 32, columnDefinition = "VARCHAR(32)")
     private Role role;
 
     @Column(name = "permission_code", nullable = false, length = 64)
