@@ -57,6 +57,7 @@ export default function Navbar({
   setCurrentView,
   user,
   onOpenAuth,
+  onOpenProfile,
   onLogout,
   onOpenAi,
   onOpenAnnouncement,
@@ -466,7 +467,21 @@ export default function Navbar({
                 }}
                 aria-expanded={accountOpen}
               >
-                <User size={21} />
+                {user?.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.fullName || 'Avatar'}
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      border: '1.5px solid var(--border)',
+                    }}
+                  />
+                ) : (
+                  <User size={21} />
+                )}
                 <span className="label" style={{ maxWidth: 74, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {getShortAccountLabel(user)}
                 </span>
@@ -474,13 +489,34 @@ export default function Navbar({
 
               {accountOpen && user && (
                 <div className="st-dropdown">
-                  <div style={{ padding: '8px 10px' }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                      {user.fullName || 'Độc giả'}
+                  <div style={{ padding: '8px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                    {user.avatar && (
+                      <img
+                        src={user.avatar}
+                        alt=""
+                        style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid var(--border)' }}
+                      />
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {user.fullName || 'Độc giả'}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {user.email}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user.email}</div>
                   </div>
                   <div className="st-dropdown-sep" />
+                  <button
+                    type="button"
+                    className="st-dropdown-item"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      onOpenProfile && onOpenProfile();
+                    }}
+                  >
+                    <User size={16} /> Hồ sơ cá nhân &amp; Ảnh đại diện
+                  </button>
                   <button
                     type="button"
                     className="st-dropdown-item"

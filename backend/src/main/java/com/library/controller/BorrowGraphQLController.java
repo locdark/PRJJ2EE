@@ -98,18 +98,11 @@ public class BorrowGraphQLController {
     }
 
     @MutationMapping
+    @PreAuthorize("hasAuthority('PERM_BORROW_APPROVE')")
     public BorrowRecord renewBorrow(
             @Argument Long recordId,
             @Argument(name = "extraDays") Integer extraDays
     ) {
-        User user = authService.getCurrentUser();
-        if (user == null) {
-            throw new AccessDeniedException("Vui lòng đăng nhập để gia hạn sách!");
-        }
-        BorrowRecord existing = borrowService.getBorrowRecordById(recordId);
-        if (!isStaff(user) && (existing.getUser() == null || !existing.getUser().getId().equals(user.getId()))) {
-            throw new AccessDeniedException("Bạn không có quyền gia hạn phiếu mượn của người khác!");
-        }
         int safeExtraDays = (extraDays != null) ? Math.max(1, Math.min(14, extraDays)) : 7;
         return borrowService.renewBorrow(recordId, safeExtraDays);
     }

@@ -300,7 +300,11 @@ export default function BorrowModal({ book, isOpen, onClose, onSuccess, onViewMy
                 marginBottom: '6px',
               }}
             >
-              {isPaid ? 'Đã Thanh Toán & Thuê Sách Thành Công' : 'Đã Đăng Ký Mượn Sách Thành Công'}
+              {isPaid
+                ? 'Đã Thanh Toán & Thuê Sách Thành Công'
+                : paymentMethod === 'COUNTER'
+                  ? 'Đã Giữ Sách — Chờ Thanh Toán Tại Quầy'
+                  : 'Đã Tạo Phiếu — Chờ Thanh Toán VietQR'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', marginBottom: '18px' }}>
               Mã phiếu mượn:{' '}

@@ -8,6 +8,7 @@ import CatalogView from './views/CatalogView';
 import MyBorrowingsView from './views/MyBorrowingsView';
 import AdminDashboardView from './views/AdminDashboardView';
 import AuthModal from './components/AuthModal';
+import ProfileModal from './components/ProfileModal';
 import BookDetailModal from './components/BookDetailModal';
 import BorrowModal from './components/BorrowModal';
 import PaymentModal from './components/PaymentModal';
@@ -122,6 +123,7 @@ export default function App() {
 
   // Modals state
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [policyModalOpen, setPolicyModalOpen] = useState(false);
   const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
@@ -547,6 +549,7 @@ export default function App() {
           }}
           user={user}
           onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenProfile={() => setProfileModalOpen(true)}
           onLogout={handleLogout}
           onOpenAi={() => setAiModalOpen(true)}
           onOpenAnnouncement={() => setAnnouncementModalOpen(true)}
@@ -769,6 +772,17 @@ export default function App() {
         onAuthSuccess={handleAuthSuccess}
         onNavigate={(view, loggedInUser) => setCurrentView(view, loggedInUser)}
         settings={settings}
+      />
+
+      <ProfileModal
+        isOpen={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        user={user}
+        onProfileUpdated={(updated) => {
+          const merged = { ...(user || {}), ...updated };
+          setUser(merged);
+          localStorage.setItem('library_user', JSON.stringify(merged));
+        }}
       />
 
       <BookDetailModal

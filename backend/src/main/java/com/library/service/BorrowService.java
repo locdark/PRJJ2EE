@@ -94,7 +94,7 @@ public class BorrowService {
                 .book(book)
                 .borrowDate(today)
                 .dueDate(due)
-                .status(BorrowStatus.BORROWED)
+                .status(BorrowStatus.PENDING)
                 .borrowType("PHYSICAL")
                 .notes(note)
                 .fineAmount(0.0)

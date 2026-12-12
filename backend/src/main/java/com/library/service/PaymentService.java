@@ -417,6 +417,16 @@ public class PaymentService {
         log.info("Successfully extended borrow record #{} by {} days. New due date: {}", record.getId(), extraDays, record.getDueDate());
     }
 
+    public boolean testSepayWebhookForAdmin(SepayWebhookDto webhookDto) {
+        SystemSetting settings = systemSettingService != null ? systemSettingService.getSettings() : null;
+        String effectiveApiKey = (settings != null && settings.getSepayApiKey() != null && !settings.getSepayApiKey().isEmpty())
+                ? settings.getSepayApiKey() : sepayApiKey;
+        if (effectiveApiKey == null || effectiveApiKey.isBlank() || effectiveApiKey.startsWith("SEPAY_DEMO")) {
+            return false;
+        }
+        return processSepayWebhook(webhookDto, "Apikey " + effectiveApiKey);
+    }
+
     public List<Payment> getAllPayments() {
         return paymentRepository.findAllByOrderByPaymentDateDesc();
     }

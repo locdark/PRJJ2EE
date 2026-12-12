@@ -412,3 +412,45 @@ export async function deleteEbookPdf(bookId) {
   if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể gỡ tệp Ebook'));
   return await res.json();
 }
+
+// ==================== CUSTOMER PROFILE & AVATAR APIs ====================
+
+export async function getMyProfile() {
+  const res = await fetch(`${BASE_URL}/api/profile/me`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải hồ sơ cá nhân'));
+  return await res.json();
+}
+
+export async function updateMyProfile(payload) {
+  const res = await fetch(`${BASE_URL}/api/profile/me`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể cập nhật hồ sơ cá nhân'));
+  return await res.json();
+}
+
+export async function uploadMyAvatar(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch(`${BASE_URL}/api/profile/avatar`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: formData,
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể tải ảnh đại diện'));
+  return await res.json();
+}
+
+export async function changeMyPassword(currentPassword, newPassword) {
+  const res = await fetch(`${BASE_URL}/api/profile/password`, {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res, 'Không thể đổi mật khẩu'));
+  return await res.json();
+}

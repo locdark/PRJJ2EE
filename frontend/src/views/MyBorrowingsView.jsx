@@ -463,14 +463,15 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                             <BookOpen size={14} /> Đọc Ebook ngay
                           </button>
                         )}
-                        {rec.status === 'BORROWED' && !isRecordOverdue(rec) && !isEbook && (
+                        {rec.status === 'BORROWED' && !isRecordOverdue(rec) && !isEbook && onPayFine && (
                           <button
                             type="button"
                             className="st-btn st-btn-outline"
                             style={{ padding: '7px 12px', fontSize: '0.8rem' }}
-                            onClick={() => handleRenew(rec.id)}
+                            onClick={() => onPayFine(rec, 14000)}
+                            title="Thanh toán 14.000đ qua SePay VietQR để tự động cộng thêm 7 ngày"
                           >
-                            <RefreshCw size={14} /> Gia hạn +7 ngày
+                            <RefreshCw size={14} /> Gia hạn +7 ngày (14.000đ)
                           </button>
                         )}
                         {needsPay && onPayFine && (
