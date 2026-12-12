@@ -80,13 +80,22 @@ export default function FlashSaleManagementView({ onSaved }) {
     setSaving(true);
     try {
       const pct = Math.max(5, Math.min(80, Number(discountPercent) || 30));
-      await updateSystemSettings({
-        flashSaleEnabled: enabled,
-        flashSaleTitle: title.trim() || 'FLASH SALE • SÁCH HOT HÔM NAY',
-        flashSaleDiscountPercent: pct,
-        flashSaleEndTime: endTime.trim(),
-        flashSaleBookIds: selectedIds.join(','),
+      const token = localStorage.getItem('library_token');
+      const res = await fetch('/api/settings/flash-sale', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          flashSaleEnabled: enabled,
+          flashSaleTitle: title.trim() || 'FLASH SALE • SÁCH HOT HÔM NAY',
+          flashSaleDiscountPercent: pct,
+          flashSaleEndTime: endTime.trim(),
+          flashSaleBookIds: selectedIds.join(','),
+        }),
       });
+      if (!res.ok) throw new Error('Không thể lưu cấu hình Flash Sale');
       showToast(
         `Đã lưu Flash Sale (${selectedIds.length > 0 ? `${selectedIds.length} sách đã chọn` : 'tự động lấy sách nổi bật'}, giảm -${pct}%)!`,
         'success',

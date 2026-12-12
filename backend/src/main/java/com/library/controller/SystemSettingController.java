@@ -65,6 +65,23 @@ public class SystemSettingController {
         return ResponseEntity.ok(settingService.updateSettings(newSettings));
     }
 
+    @PostMapping("/flash-sale")
+    @PreAuthorize("hasAnyAuthority('PERM_SYSTEM_SETTINGS', 'PERM_POPUP_MANAGE')")
+    public ResponseEntity<Map<String, Object>> updateFlashSale(@RequestBody Map<String, Object> body) {
+        Boolean enabled = body.get("flashSaleEnabled") instanceof Boolean b ? b : null;
+        String title = body.get("flashSaleTitle") != null ? String.valueOf(body.get("flashSaleTitle")) : null;
+        Integer discount = null;
+        if (body.get("flashSaleDiscountPercent") instanceof Number n) {
+            discount = n.intValue();
+        } else if (body.get("flashSaleDiscountPercent") != null) {
+            try { discount = Integer.parseInt(String.valueOf(body.get("flashSaleDiscountPercent"))); } catch (Exception ignored) {}
+        }
+        String endTime = body.get("flashSaleEndTime") != null ? String.valueOf(body.get("flashSaleEndTime")) : null;
+        String bookIds = body.get("flashSaleBookIds") != null ? String.valueOf(body.get("flashSaleBookIds")) : null;
+        settingService.updateFlashSaleSettings(enabled, title, discount, endTime, bookIds);
+        return ResponseEntity.ok(settingService.getPublicSettings());
+    }
+
     @GetMapping("/server-metrics")
     @PreAuthorize("hasAuthority('PERM_SERVER_VIEW')")
     public ResponseEntity<Map<String, Object>> getServerMetrics() {

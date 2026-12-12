@@ -122,18 +122,20 @@ public class SystemSettingService {
         if (update.getOpeningHours() != null) current.setOpeningHours(update.getOpeningHours());
 
         // VNPay
-        if (update.getVnpTmnCode() != null) current.setVnpTmnCode(update.getVnpTmnCode());
-        if (update.getVnpHashSecret() != null) current.setVnpHashSecret(update.getVnpHashSecret());
-        if (update.getVnpPayUrl() != null) current.setVnpPayUrl(update.getVnpPayUrl());
+        if (update.getVnpTmnCode() != null && !update.getVnpTmnCode().isBlank()) current.setVnpTmnCode(update.getVnpTmnCode());
+        if (update.getVnpHashSecret() != null && !update.getVnpHashSecret().isBlank()) current.setVnpHashSecret(update.getVnpHashSecret());
+        if (update.getVnpPayUrl() != null && !update.getVnpPayUrl().isBlank()) current.setVnpPayUrl(update.getVnpPayUrl());
 
         // SePay
-        if (update.getSepayAccountNumber() != null) current.setSepayAccountNumber(update.getSepayAccountNumber());
-        if (update.getSepayBankCode() != null) current.setSepayBankCode(update.getSepayBankCode());
-        if (update.getSepayAccountName() != null) current.setSepayAccountName(update.getSepayAccountName());
-        if (update.getSepayApiKey() != null) current.setSepayApiKey(update.getSepayApiKey());
+        if (update.getSepayAccountNumber() != null && !update.getSepayAccountNumber().isBlank()) current.setSepayAccountNumber(update.getSepayAccountNumber());
+        if (update.getSepayBankCode() != null && !update.getSepayBankCode().isBlank()) current.setSepayBankCode(update.getSepayBankCode());
+        if (update.getSepayAccountName() != null && !update.getSepayAccountName().isBlank()) current.setSepayAccountName(update.getSepayAccountName());
+        if (update.getSepayApiKey() != null && !update.getSepayApiKey().isBlank() && !update.getSepayApiKey().startsWith("SEPAY_DEMO")) {
+            current.setSepayApiKey(update.getSepayApiKey());
+        }
 
         // Cloudflare
-        if (update.getCloudflareApiKey() != null) current.setCloudflareApiKey(update.getCloudflareApiKey());
+        if (update.getCloudflareApiKey() != null && !update.getCloudflareApiKey().isBlank()) current.setCloudflareApiKey(update.getCloudflareApiKey());
         if (update.getCloudflareZoneId() != null) current.setCloudflareZoneId(update.getCloudflareZoneId());
         if (update.getCloudflareAccountEmail() != null) current.setCloudflareAccountEmail(update.getCloudflareAccountEmail());
         current.setCloudflareProxyEnabled(update.isCloudflareProxyEnabled());
@@ -163,20 +165,20 @@ public class SystemSettingService {
         if (update.getDbMinIdle() != null) current.setDbMinIdle(update.getDbMinIdle());
 
         // Gemini AI Config
-        if (update.getGeminiApiKey() != null) current.setGeminiApiKey(update.getGeminiApiKey());
-        if (update.getGeminiModel() != null) current.setGeminiModel(update.getGeminiModel());
+        if (update.getGeminiApiKey() != null && !update.getGeminiApiKey().isBlank()) current.setGeminiApiKey(update.getGeminiApiKey());
+        if (update.getGeminiModel() != null && !update.getGeminiModel().isBlank()) current.setGeminiModel(update.getGeminiModel());
         current.setGeminiEnabled(update.isGeminiEnabled());
-        if (update.getGeminiSystemPrompt() != null) current.setGeminiSystemPrompt(update.getGeminiSystemPrompt());
+        if (update.getGeminiSystemPrompt() != null && !update.getGeminiSystemPrompt().isBlank()) current.setGeminiSystemPrompt(update.getGeminiSystemPrompt());
 
         // Google OAuth 2.0 Config
-        if (update.getGoogleClientId() != null) current.setGoogleClientId(update.getGoogleClientId());
-        if (update.getGoogleClientSecret() != null) current.setGoogleClientSecret(update.getGoogleClientSecret());
-        if (update.getGoogleRedirectUri() != null) current.setGoogleRedirectUri(update.getGoogleRedirectUri());
+        if (update.getGoogleClientId() != null && !update.getGoogleClientId().isBlank()) current.setGoogleClientId(update.getGoogleClientId());
+        if (update.getGoogleClientSecret() != null && !update.getGoogleClientSecret().isBlank()) current.setGoogleClientSecret(update.getGoogleClientSecret());
+        if (update.getGoogleRedirectUri() != null && !update.getGoogleRedirectUri().isBlank()) current.setGoogleRedirectUri(update.getGoogleRedirectUri());
         current.setGoogleOAuthEnabled(update.isGoogleOAuthEnabled());
 
         // Facebook Login Config
         if (update.getFacebookAppId() != null) current.setFacebookAppId(update.getFacebookAppId());
-        if (update.getFacebookAppSecret() != null) current.setFacebookAppSecret(update.getFacebookAppSecret());
+        if (update.getFacebookAppSecret() != null && !update.getFacebookAppSecret().isBlank()) current.setFacebookAppSecret(update.getFacebookAppSecret());
         if (update.getFacebookRedirectUri() != null) current.setFacebookRedirectUri(update.getFacebookRedirectUri());
         current.setFacebookOAuthEnabled(update.isFacebookOAuthEnabled());
 
@@ -199,6 +201,20 @@ public class SystemSettingService {
         if (update.getFlashSaleEndTime() != null) current.setFlashSaleEndTime(update.getFlashSaleEndTime());
         if (update.getFlashSaleBookIds() != null) current.setFlashSaleBookIds(update.getFlashSaleBookIds());
 
+        SystemSetting saved = repository.save(current);
+        this.cachedSettings = saved;
+        return saved;
+    }
+
+    public SystemSetting updateFlashSaleSettings(Boolean enabled, String title, Integer discountPercent, String endTime, String bookIds) {
+        SystemSetting current = getSettings();
+        if (enabled != null) current.setFlashSaleEnabled(enabled);
+        if (title != null && !title.isBlank()) current.setFlashSaleTitle(title.trim());
+        if (discountPercent != null) {
+            current.setFlashSaleDiscountPercent(Math.max(5, Math.min(80, discountPercent)));
+        }
+        if (endTime != null) current.setFlashSaleEndTime(endTime.trim());
+        if (bookIds != null) current.setFlashSaleBookIds(bookIds.trim());
         SystemSetting saved = repository.save(current);
         this.cachedSettings = saved;
         return saved;
