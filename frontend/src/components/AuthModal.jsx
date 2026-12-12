@@ -10,6 +10,8 @@ import {
   MapPin,
   AlertCircle,
   ShieldCheck,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { restLogin, restRegister, getSystemSettings } from '../services/api';
 import { showToast } from './Toast';
@@ -18,6 +20,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onNavigate, 
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -31,6 +34,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onNavigate, 
     }
     if (isOpen) {
       setError('');
+      setShowPassword(false);
       getSystemSettings()
         .then((s) => {
           if (s) setCurrentSettings(s);
@@ -431,14 +435,36 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onNavigate, 
             <div style={{ position: 'relative' }}>
               <Lock size={16} style={iconStyle} />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 placeholder="Nhập mật khẩu tối thiểu 6 ký tự"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="input-field"
-                style={inputBaseStyle}
+                style={{ ...inputBaseStyle, paddingRight: '42px' }}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
             </div>
           </div>
 
