@@ -46,7 +46,7 @@ public interface BorrowRecordRepository extends JpaRepository<BorrowRecord, Long
            "WHERE r.user.id = :userId AND (" +
            "(r.status = com.library.entity.BorrowStatus.BORROWED AND r.dueDate < :today) OR " +
            "(r.status = com.library.entity.BorrowStatus.OVERDUE) OR " +
-           "(r.fineAmount > 0 AND r.status <> com.library.entity.BorrowStatus.RETURNED))")
+           "(r.fineAmount > 0 AND r.status <> com.library.entity.BorrowStatus.CANCELLED))")
     boolean existsOverdueOrUnpaidFineByUserId(@Param("userId") Long userId, @Param("today") LocalDate today);
 
     @Query("SELECT r FROM BorrowRecord r WHERE r.status = 'BORROWED' AND r.dueDate < :currentDate")

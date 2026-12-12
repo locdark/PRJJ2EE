@@ -383,6 +383,20 @@ public class PaymentService {
     private void applyPaymentExtensionToBorrowRecord(BorrowRecord record, Double amount, String referenceNote) {
         if (record == null) return;
 
+        // Phiếu đã trả sách (RETURNED) nhưng còn nợ phạt -> chỉ tất toán công nợ, giữ nguyên trạng thái RETURNED
+        if (record.getStatus() == com.library.entity.BorrowStatus.RETURNED
+                || record.getStatus() == com.library.entity.BorrowStatus.CANCELLED) {
+            double paidFine = record.getFineAmount() != null ? record.getFineAmount() : 0.0;
+            record.setFineAmount(0.0);
+            String note = record.getNotes() != null ? record.getNotes() : "";
+            if (!note.contains(referenceNote)) {
+                record.setNotes(note + " • [ĐÃ NỘP PHẠT " + String.format("%,.0f", paidFine) + "đ - " + referenceNote + "]");
+            }
+            borrowRecordRepository.save(record);
+            log.info("Settled fine for returned borrow record #{} ({}đ). Status kept as {}", record.getId(), paidFine, record.getStatus());
+            return;
+        }
+
         record.setFineAmount(0.0);
 
         // Mỗi 2.000 VNĐ tương ứng với 1 ngày thuê (theo bảng giá chuẩn hệ thống), mặc định tối thiểu 7 ngày nếu nộp tiền
