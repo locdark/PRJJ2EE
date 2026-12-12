@@ -189,6 +189,16 @@ public class SystemSettingService {
         if (update.getPopupContent() != null) current.setPopupContent(update.getPopupContent());
         if (update.getPopupLinkText() != null) current.setPopupLinkText(update.getPopupLinkText());
 
+        // Flash Sale Config
+        if (update.getFlashSaleEnabled() != null) current.setFlashSaleEnabled(update.getFlashSaleEnabled());
+        if (update.getFlashSaleTitle() != null) current.setFlashSaleTitle(update.getFlashSaleTitle());
+        if (update.getFlashSaleDiscountPercent() != null) {
+            int pct = Math.max(5, Math.min(80, update.getFlashSaleDiscountPercent()));
+            current.setFlashSaleDiscountPercent(pct);
+        }
+        if (update.getFlashSaleEndTime() != null) current.setFlashSaleEndTime(update.getFlashSaleEndTime());
+        if (update.getFlashSaleBookIds() != null) current.setFlashSaleBookIds(update.getFlashSaleBookIds());
+
         SystemSetting saved = repository.save(current);
         this.cachedSettings = saved;
         return saved;
@@ -226,6 +236,12 @@ public class SystemSettingService {
         pub.put("popupBannerUrl", s.getPopupBannerUrl());
         pub.put("popupContent", s.getPopupContent());
         pub.put("popupLinkText", s.getPopupLinkText());
+        pub.put("flashSaleEnabled", s.getFlashSaleEnabled() == null || s.getFlashSaleEnabled());
+        pub.put("flashSaleTitle", (s.getFlashSaleTitle() != null && !s.getFlashSaleTitle().isBlank())
+                ? s.getFlashSaleTitle() : "FLASH SALE • SÁCH HOT HÔM NAY");
+        pub.put("flashSaleDiscountPercent", s.getFlashSaleDiscountPercent() != null ? s.getFlashSaleDiscountPercent() : 30);
+        pub.put("flashSaleEndTime", s.getFlashSaleEndTime() != null ? s.getFlashSaleEndTime() : "");
+        pub.put("flashSaleBookIds", s.getFlashSaleBookIds() != null ? s.getFlashSaleBookIds() : "");
         pub.put("cloudflareProxyEnabled", s.isCloudflareProxyEnabled());
         return pub;
     }

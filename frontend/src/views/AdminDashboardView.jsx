@@ -6,7 +6,7 @@ import {
   Activity, Compass, Search, Download, Mail, MessageSquare, ChevronRight,
   FileText, Check, Phone, Layers, Calendar, Filter, Database, Globe,
   Radio, Send, Bell, Home, LogOut, Sun, Moon, Cpu, Wifi, HardDrive, Zap,
-  Sliders, Eye, Image as ImageIcon, Menu, X, ClipboardList
+  Sliders, Eye, Image as ImageIcon, Menu, X, ClipboardList, Flame
 } from 'lucide-react';
 import { graphqlQuery, getSystemSettings, getAdminSystemSettings, updateSystemSettings, getServerMetrics, getMyPermissions } from '../services/api';
 import { GET_DASHBOARD_STATS, GET_CATEGORIES, GET_BOOKS } from '../services/graphqlQueries';
@@ -19,6 +19,7 @@ import UserManagementView from './UserManagementView';
 import AdminSettingsView from './AdminSettingsView';
 import PermissionMatrixView from './PermissionMatrixView';
 import TaskManagementView from './TaskManagementView';
+import FlashSaleManagementView from './FlashSaleManagementView';
 import AnnouncementModal from '../components/AnnouncementModal';
 
 export default function AdminDashboardView({ 
@@ -259,6 +260,7 @@ export default function AdminDashboardView({
       group: 'CẤU HÌNH HỆ THỐNG',
       items: [
         { id: 'popup', label: 'Quản Lý Popup & Bản Tin', icon: Bell, tag: 'POPUP', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
+        { id: 'flashsale', label: 'Quản Lý Flash Sale', icon: Flame, tag: 'SALE', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
         { id: 'branding', label: 'Nhận Diện & Thương Hiệu', icon: Globe, tag: 'SYS', reqPerms: ['SYSTEM_SETTINGS'] },
         { id: 'gemini', label: 'Trợ Lý Thủ Thư AI', icon: Sparkles, tag: 'AI', reqPerms: ['SYSTEM_SETTINGS'] },
         { id: 'oauth', label: 'Xác Thực OAuth (Google & FB)', icon: Key, tag: 'AUTH', reqPerms: ['SYSTEM_SETTINGS'] },
@@ -2389,6 +2391,11 @@ export default function AdminDashboardView({
 
               </div>
             </div>
+          )}
+
+          {/* SECTION: FLASH SALE MANAGEMENT */}
+          {activeMenu === 'flashsale' && (
+            <FlashSaleManagementView />
           )}
 
           {/* SECTION: SYSTEM CONFIGURATIONS (ALL 6 TABS FROM SETTINGS) */}

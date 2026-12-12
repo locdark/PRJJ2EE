@@ -44,15 +44,24 @@ const FALLBACK_COVERS = [
   'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&auto=format&fit=crop&q=80',
 ];
 
-function useFlashCountdown() {
+function useFlashCountdown(endTimeStr) {
   const [left, setLeft] = useState({ h: '02', m: '45', s: '00' });
   useEffect(() => {
     const tick = () => {
       const now = new Date();
-      // Countdown to the next 3-hour slot boundary
-      const nextHour = Math.ceil((now.getHours() + 1) / 3) * 3;
-      const target = new Date(now);
-      target.setHours(nextHour, 0, 0, 0);
+      let target = null;
+      if (endTimeStr && String(endTimeStr).trim()) {
+        const parsed = new Date(endTimeStr);
+        if (!Number.isNaN(parsed.getTime()) && parsed > now) {
+          target = parsed;
+        }
+      }
+      if (!target) {
+        // Countdown to the next 3-hour slot boundary
+        const nextHour = Math.ceil((now.getHours() + 1) / 3) * 3;
+        target = new Date(now);
+        target.setHours(nextHour, 0, 0, 0);
+      }
       const diff = Math.max(0, Math.floor((target - now) / 1000));
       const h = String(Math.floor(diff / 3600)).padStart(2, '0');
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
@@ -62,7 +71,7 @@ function useFlashCountdown() {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [endTimeStr]);
   return left;
 }
 
@@ -86,7 +95,7 @@ export default function HomeView({
   const [rankIdx, setRankIdx] = useState(0);
 
   const flashScrollRef = useRef(null);
-  const countdown = useFlashCountdown();
+  const countdown = useFlashCountdown(settings?.flashSaleEndTime);
 
   useEffect(() => {
     let mounted = true;
@@ -118,12 +127,25 @@ export default function HomeView({
     return () => clearInterval(id);
   }, []);
 
+  const flashSaleEnabled = settings?.flashSaleEnabled !== false;
+  const flashSaleTitle = settings?.flashSaleTitle || 'FLASH SALE • SÁCH HOT HÔM NAY';
+  const flashSaleDiscount = Number(settings?.flashSaleDiscountPercent || 0) || null;
+
   const flashBooks = useMemo(() => {
+    const rawIds = (settings?.flashSaleBookIds || '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
+    if (rawIds.length > 0 && allBooks.length > 0) {
+      const byId = new Map(allBooks.map((b) => [String(b.id), b]));
+      const picked = rawIds.map((id) => byId.get(id)).filter(Boolean);
+      if (picked.length > 0) return picked;
+    }
     return [...allBooks]
       .filter((b) => (b.availableCopies ?? 0) > 0)
       .sort((a, b) => (b.rating || 0) - (a.rating || 0))
       .slice(0, 10);
-  }, [allBooks]);
+  }, [allBooks, settings?.flashSaleBookIds]);
 
   const topRankedBooks = useMemo(() => {
     return [...allBooks]
@@ -399,12 +421,13 @@ export default function HomeView({
         </section>
 
         {/* 4. FLASH SALE / SÁCH HOT HÔM NAY */}
+        {flashSaleEnabled && (
         <section id="st-flash-sale" className="st-section st-flash">
           <div className="st-flash-head">
             <div className="st-flash-title">
               <h2>
                 <Zap size={24} />
-                FLASH SALE • SÁCH HOT HÔM NAY
+                {flashSaleTitle}
               </h2>
               <div className="st-countdown" aria-label="Thời gian còn lại">
                 <span>Kết thúc trong</span>
@@ -448,6 +471,7 @@ export default function HomeView({
                       onToggleWishlist={onToggleWishlist}
                       showStockBar
                       badgeType="hot"
+                      discountPercent={flashSaleDiscount}
                     />
                   ))}
                 </div>
@@ -463,6 +487,7 @@ export default function HomeView({
             )}
           </div>
         </section>
+        )}
 
         {/* 5. 3 COLORFUL PROMO / COLLECTION BANNERS */}
         <section className="st-section st-promo-row" aria-label="Bộ sưu tập nổi bật">

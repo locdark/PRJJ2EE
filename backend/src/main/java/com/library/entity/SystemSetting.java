@@ -196,4 +196,21 @@ public class SystemSetting {
 
     @Builder.Default
     private String popupLinkText = "Tra Cứu Giáo Trình Ngay";
+
+    // Flash Sale & Promotion Management (Quản Lý Flash Sale)
+    @Builder.Default
+    private Boolean flashSaleEnabled = true;
+
+    @Builder.Default
+    private String flashSaleTitle = "FLASH SALE • SÁCH HOT HÔM NAY";
+
+    @Builder.Default
+    private Integer flashSaleDiscountPercent = 30;
+
+    @Builder.Default
+    private String flashSaleEndTime = "";
+
+    @Builder.Default
+    @Column(length = 1000)
+    private String flashSaleBookIds = "";
 }

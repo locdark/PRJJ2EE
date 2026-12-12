@@ -55,6 +55,11 @@ public class SystemSettingController {
             popupOnly.setPopupBannerUrl(newSettings.getPopupBannerUrl());
             popupOnly.setPopupContent(newSettings.getPopupContent());
             popupOnly.setPopupLinkText(newSettings.getPopupLinkText());
+            popupOnly.setFlashSaleEnabled(newSettings.getFlashSaleEnabled());
+            popupOnly.setFlashSaleTitle(newSettings.getFlashSaleTitle());
+            popupOnly.setFlashSaleDiscountPercent(newSettings.getFlashSaleDiscountPercent());
+            popupOnly.setFlashSaleEndTime(newSettings.getFlashSaleEndTime());
+            popupOnly.setFlashSaleBookIds(newSettings.getFlashSaleBookIds());
             return ResponseEntity.ok(settingService.updateSettings(popupOnly));
         }
         return ResponseEntity.ok(settingService.updateSettings(newSettings));
