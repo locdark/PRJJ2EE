@@ -67,6 +67,7 @@ export default function EbookReaderModal({
   const [scale, setScale] = useState(1.15);
   const [readerTheme, setReaderTheme] = useState('sepia');
   const [loading, setLoading] = useState(true);
+  const [pageRendering, setPageRendering] = useState(false);
   const [error, setError] = useState('');
   const [bookmarkSaved, setBookmarkSaved] = useState(false);
 
@@ -129,6 +130,7 @@ export default function EbookReaderModal({
     let active = true;
 
     async function renderPage() {
+      setPageRendering(true);
       try {
         if (renderTaskRef.current) {
           try {
@@ -153,9 +155,11 @@ export default function EbookReaderModal({
         const task = page.render({ canvasContext: ctx, viewport });
         renderTaskRef.current = task;
         await task.promise;
+        if (active) setPageRendering(false);
       } catch (err) {
         if (err?.name !== 'RenderingCancelledException') {
           console.error('PDF render error:', err);
+          if (active) setPageRendering(false);
         }
       }
     }
@@ -448,6 +452,8 @@ export default function EbookReaderModal({
                   display: 'block',
                   filter: rt.canvasFilter,
                   pointerEvents: 'none',
+                  opacity: pageRendering ? 0.65 : 1,
+                  transition: 'opacity 160ms ease',
                 }}
               />
 
@@ -531,35 +537,90 @@ export default function EbookReaderModal({
             borderTop: `1px solid ${rt.barBorder}`,
             padding: '10px 16px',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: 14,
+            gap: 8,
           }}
         >
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            className="st-btn st-btn-outline"
-            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+          {/* Quick Page Pills & Smooth Range Slider */}
+          <div
+            style={{
+              width: '100%',
+              maxWidth: 720,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            }}
           >
-            <ChevronLeft size={15} /> Trang trước
-          </button>
+            {numPages <= 20 ? (
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', justifyContent: 'center' }}>
+                {Array.from({ length: numPages }, (_, idx) => idx + 1).map((p) => {
+                  const isActive = p === currentPage;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setCurrentPage(p)}
+                      aria-label={`Đi tới trang ${p}`}
+                      style={{
+                        minWidth: 30,
+                        height: 28,
+                        borderRadius: 7,
+                        border: isActive ? '1px solid #c92127' : `1px solid ${rt.barBorder}`,
+                        background: isActive ? '#c92127' : 'transparent',
+                        color: isActive ? '#ffffff' : rt.text,
+                        fontWeight: 800,
+                        fontSize: '0.76rem',
+                        cursor: 'pointer',
+                        transition: 'all 140ms ease',
+                      }}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <input
+                type="range"
+                min={1}
+                max={numPages}
+                value={currentPage}
+                onChange={(e) => setCurrentPage(Number(e.target.value))}
+                aria-label="Thanh trượt chuyển trang nhanh"
+                style={{ width: '100%', maxWidth: 420, accentColor: '#c92127', cursor: 'pointer' }}
+              />
+            )}
+          </div>
 
-          <span style={{ fontSize: '0.84rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-            Trang {currentPage} / {numPages}
-            {isPreview && access?.totalPages > numPages ? ` (Đọc thử / Tổng ${access.totalPages} trang)` : ''}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="st-btn st-btn-outline"
+              style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+            >
+              <ChevronLeft size={15} /> Trang trước
+            </button>
 
-          <button
-            type="button"
-            disabled={currentPage >= numPages}
-            onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
-            className="st-btn st-btn-red"
-            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
-          >
-            Trang sau <ChevronRight size={15} />
-          </button>
+            <span style={{ fontSize: '0.84rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
+              Trang {currentPage} / {numPages}
+              {isPreview && access?.totalPages > numPages ? ` (Đọc thử / Tổng ${access.totalPages} trang)` : ''}
+            </span>
+
+            <button
+              type="button"
+              disabled={currentPage >= numPages}
+              onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
+              className="st-btn st-btn-red"
+              style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+            >
+              Trang sau <ChevronRight size={15} />
+            </button>
+          </div>
         </footer>
       )}
     </div>

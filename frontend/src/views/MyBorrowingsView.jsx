@@ -122,12 +122,14 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
   };
 
   const activeCount = borrowings.filter((r) => r.status === 'BORROWED' || r.status === 'PENDING').length;
+  const ebookCount = borrowings.filter((r) => r.borrowType === 'EBOOK').length;
   const overdueCount = borrowings.filter(isRecordOverdue).length;
   const returnedCount = borrowings.filter((r) => r.status === 'RETURNED').length;
   const totalFines = borrowings.reduce((sum, r) => sum + Number(r.fineAmount || 0), 0);
 
   const filteredList = borrowings.filter((rec) => {
     if (statusFilter === 'ALL') return true;
+    if (statusFilter === 'EBOOK') return rec.borrowType === 'EBOOK';
     if (statusFilter === 'ACTIVE') return rec.status === 'BORROWED' || rec.status === 'PENDING';
     if (statusFilter === 'OVERDUE') return isRecordOverdue(rec);
     if (statusFilter === 'RETURNED') return rec.status === 'RETURNED';
@@ -238,6 +240,7 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
           <div className="st-tabs">
             {[
               { id: 'ALL', label: `Tất cả (${borrowings.length})` },
+              { id: 'EBOOK', label: `Tủ Ebook (${ebookCount})` },
               { id: 'ACTIVE', label: `Đang mượn (${activeCount})` },
               { id: 'OVERDUE', label: `Quá hạn (${overdueCount})` },
               { id: 'RETURNED', label: `Đã trả (${returnedCount})` },

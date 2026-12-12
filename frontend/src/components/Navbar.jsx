@@ -633,6 +633,17 @@ export default function Navbar({
             </button>
             <button
               type="button"
+              className="st-nav-link"
+              onClick={() => {
+                if (onGoCatalog) onGoCatalog('', null, false, true);
+                else setCurrentView('catalog');
+              }}
+              style={{ color: '#0b74e5', fontWeight: 800 }}
+            >
+              <BookOpen size={14} /> Tủ Ebook
+            </button>
+            <button
+              type="button"
               className="st-nav-link hot"
               onClick={() => {
                 setCurrentView('home');

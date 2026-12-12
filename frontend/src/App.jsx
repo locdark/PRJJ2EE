@@ -115,6 +115,7 @@ export default function App() {
     }
   });
   const [catalogSavedOnly, setCatalogSavedOnly] = useState(false);
+  const [catalogEbookOnly, setCatalogEbookOnly] = useState(false);
 
   // Search routing state
   const [catalogKeyword, setCatalogKeyword] = useState('');
@@ -478,11 +479,12 @@ export default function App() {
     showToast('Đã đăng xuất khỏi tài khoản thư viện', 'info');
   };
 
-  const handleGoCatalog = (keyword = '', categoryId = null, savedOnly = false) => {
+  const handleGoCatalog = (keyword = '', categoryId = null, savedOnly = false, ebookOnly = false) => {
     setCatalogKeyword(keyword);
     setCatalogCategoryId(categoryId);
     setCatalogScope('all');
     setCatalogSavedOnly(savedOnly);
+    setCatalogEbookOnly(ebookOnly);
     setCurrentView('catalog');
   };
 
@@ -490,6 +492,7 @@ export default function App() {
     setCatalogKeyword(keyword);
     setCatalogScope(scope);
     setCatalogSavedOnly(false);
+    setCatalogEbookOnly(false);
     setCurrentView('catalog');
   };
 
@@ -596,6 +599,7 @@ export default function App() {
             initialCategoryId={catalogCategoryId}
             initialScope={catalogScope}
             initialSavedOnly={catalogSavedOnly}
+            initialEbookOnly={catalogEbookOnly}
             wishlistIds={wishlistIds}
             onToggleWishlist={handleToggleWishlist}
             onSelectBook={(b) => setSelectedBookForDetail(b)}

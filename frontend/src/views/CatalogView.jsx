@@ -22,6 +22,7 @@ export default function CatalogView({
   initialCategoryId = null,
   initialScope = 'all',
   initialSavedOnly = false,
+  initialEbookOnly = false,
   wishlistIds = [],
   onToggleWishlist,
   onSelectBook,
@@ -39,6 +40,7 @@ export default function CatalogView({
   const [ratingFilter, setRatingFilter] = useState('all');
   const [priceFilter, setPriceFilter] = useState('all');
   const [savedOnly, setSavedOnly] = useState(Boolean(initialSavedOnly));
+  const [ebookOnly, setEbookOnly] = useState(Boolean(initialEbookOnly));
   const [sortBy, setSortBy] = useState('rating_desc');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -75,8 +77,9 @@ export default function CatalogView({
     if (initialCategoryId !== undefined) setSelectedCategory(initialCategoryId || 'all');
     if (initialScope !== undefined) setSearchScope(initialScope || 'all');
     if (initialSavedOnly !== undefined) setSavedOnly(Boolean(initialSavedOnly));
+    if (initialEbookOnly !== undefined) setEbookOnly(Boolean(initialEbookOnly));
     setCurrentPage(1);
-  }, [initialKeyword, initialCategoryId, initialScope, initialSavedOnly]);
+  }, [initialKeyword, initialCategoryId, initialScope, initialSavedOnly, initialEbookOnly]);
 
   const handleVoiceSearch = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -118,6 +121,7 @@ export default function CatalogView({
     setRatingFilter('all');
     setPriceFilter('all');
     setSavedOnly(false);
+    setEbookOnly(false);
     setSortBy('rating_desc');
     setCurrentPage(1);
   };
@@ -135,6 +139,7 @@ export default function CatalogView({
     return allBooks
       .filter((book) => {
         if (savedOnly && !wishlistIds.includes(String(book.id))) return false;
+        if (ebookOnly && !book.hasEbook) return false;
 
         if (keyword.trim()) {
           const q = keyword.toLowerCase().trim();
@@ -196,6 +201,7 @@ export default function CatalogView({
   }, [
     allBooks,
     savedOnly,
+    ebookOnly,
     wishlistIds,
     keyword,
     searchScope,
@@ -567,6 +573,19 @@ export default function CatalogView({
                   {isListening ? <MicOff size={17} /> : <Mic size={17} />}
                 </button>
               </div>
+
+              <button
+                type="button"
+                className={ebookOnly ? 'st-btn st-btn-red' : 'st-btn st-btn-outline'}
+                onClick={() => {
+                  setEbookOnly((v) => !v);
+                  setCurrentPage(1);
+                }}
+                style={{ whiteSpace: 'nowrap', padding: '8px 12px', fontSize: '0.82rem' }}
+                title="Chỉ hiển thị sách có bản Ebook PDF đọc trực tuyến"
+              >
+                <BookOpen size={15} /> Tủ Ebook ({allBooks.filter((b) => b.hasEbook).length})
+              </button>
 
               <button
                 type="button"
