@@ -167,13 +167,13 @@ export default function App() {
     });
   };
 
-  const setCurrentView = (view, overrideUser = undefined) => {
+  const setCurrentView = (view, overrideUser = undefined, extraState = null) => {
     const activeUser = overrideUser !== undefined ? overrideUser : user;
     const normalized = view === 'admin' ? 'dashboard' : view;
 
     if (ADMIN_VIEWS.includes(normalized) && !isAdminOrLibrarian(activeUser)) {
       setCurrentViewState('home');
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.history.replaceState({ view: 'home' }, '', window.location.pathname + window.location.search);
       setAuthModalOpen(true);
       showToast(
         'Vui lòng đăng nhập bằng tài khoản Quản trị viên (Admin/Thủ thư) để truy cập trang quản trị!',
@@ -185,7 +185,7 @@ export default function App() {
 
     if (normalized === 'my-borrowings' && !activeUser) {
       setCurrentViewState('home');
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.history.replaceState({ view: 'home' }, '', window.location.pathname + window.location.search);
       setAuthModalOpen(true);
       showToast('Vui lòng đăng nhập tài khoản độc giả để xem danh sách sách mượn!', 'info', 3000);
       return;
@@ -193,14 +193,25 @@ export default function App() {
 
     setCurrentViewState(normalized);
     const hashValue = normalized === 'home' ? '' : `#/${normalized}`;
-    if (window.location.hash !== hashValue) {
-      window.history.replaceState(null, '', hashValue || window.location.pathname + window.location.search);
+    const nextUrl = hashValue || window.location.pathname + window.location.search;
+    const historyState = {
+      view: normalized,
+      catalogKeyword,
+      catalogCategoryId,
+      catalogScope,
+      catalogSavedOnly,
+      catalogEbookOnly,
+      ...(extraState || {}),
+    };
+    if (window.location.hash !== hashValue || extraState) {
+      window.history.pushState(historyState, '', nextUrl);
     }
   };
 
   useEffect(() => {
-    const onHashChange = () => {
-      const nextView = getInitialViewFromUrl();
+    const onHistoryNav = (event) => {
+      const st = event?.state;
+      const nextView = st?.view || getInitialViewFromUrl();
       const savedUserRaw = localStorage.getItem('library_user');
       const savedToken = localStorage.getItem('library_token');
       let parsedUser = user;
@@ -211,7 +222,7 @@ export default function App() {
       }
       if (ADMIN_VIEWS.includes(nextView) && !isAdminOrLibrarian(parsedUser)) {
         setCurrentViewState('home');
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        window.history.replaceState({ view: 'home' }, '', window.location.pathname + window.location.search);
         setAuthModalOpen(true);
         showToast(
           'Vui lòng đăng nhập bằng tài khoản Quản trị viên (Admin/Thủ thư) để truy cập trang quản trị!',
@@ -222,14 +233,25 @@ export default function App() {
       }
       if (nextView === 'my-borrowings' && !parsedUser) {
         setCurrentViewState('home');
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        window.history.replaceState({ view: 'home' }, '', window.location.pathname + window.location.search);
         setAuthModalOpen(true);
         return;
       }
+      if (st) {
+        if (st.catalogKeyword !== undefined) setCatalogKeyword(st.catalogKeyword);
+        if (st.catalogCategoryId !== undefined) setCatalogCategoryId(st.catalogCategoryId);
+        if (st.catalogScope !== undefined) setCatalogScope(st.catalogScope);
+        if (st.catalogSavedOnly !== undefined) setCatalogSavedOnly(Boolean(st.catalogSavedOnly));
+        if (st.catalogEbookOnly !== undefined) setCatalogEbookOnly(Boolean(st.catalogEbookOnly));
+      }
       setCurrentViewState(nextView);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onHistoryNav);
+    window.addEventListener('hashchange', onHistoryNav);
+    return () => {
+      window.removeEventListener('popstate', onHistoryNav);
+      window.removeEventListener('hashchange', onHistoryNav);
+    };
   }, [user]);
 
   useEffect(() => {
@@ -485,7 +507,13 @@ export default function App() {
     setCatalogScope('all');
     setCatalogSavedOnly(savedOnly);
     setCatalogEbookOnly(ebookOnly);
-    setCurrentView('catalog');
+    setCurrentView('catalog', undefined, {
+      catalogKeyword: keyword,
+      catalogCategoryId: categoryId,
+      catalogScope: 'all',
+      catalogSavedOnly: savedOnly,
+      catalogEbookOnly: ebookOnly,
+    });
   };
 
   const handleQuickSearch = (keyword = '', scope = 'all') => {
@@ -493,7 +521,13 @@ export default function App() {
     setCatalogScope(scope);
     setCatalogSavedOnly(false);
     setCatalogEbookOnly(false);
-    setCurrentView('catalog');
+    setCurrentView('catalog', undefined, {
+      catalogKeyword: keyword,
+      catalogCategoryId: null,
+      catalogScope: scope,
+      catalogSavedOnly: false,
+      catalogEbookOnly: false,
+    });
   };
 
   const handleOpenPolicy = (tab = 'rules') => {
