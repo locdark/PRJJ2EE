@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, X, RotateCcw, Search, Download, BookMarked, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Check, X, RotateCcw, Search, Download, BookMarked, Clock, AlertTriangle, CheckCircle2, Eye, User, BookOpen, Calendar, FileText } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import {
   GET_ALL_BORROW_RECORDS,
@@ -14,8 +14,9 @@ export default function BorrowManagementView() {
   const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Return Book Modal State
+  // Return Book & Detail Modal States
   const [selectedRecord, setSelectedRecord] = useState(null);
+  const [detailRecord, setDetailRecord] = useState(null);
   const [isDamaged, setIsDamaged] = useState(false);
   const [isLost, setIsLost] = useState(false);
 
@@ -256,7 +257,12 @@ export default function BorrowManagementView() {
               </tr>
             ) : (
               records.map((r) => (
-                <tr key={r.id}>
+                <tr
+                  key={r.id}
+                  onClick={() => setDetailRecord(r)}
+                  style={{ cursor: 'pointer' }}
+                  title="Bấm để xem chi tiết phiếu mượn"
+                >
                   <td style={{ fontWeight: '800', color: 'var(--primary)' }}>
                     #{r.borrowCode}
                   </td>
@@ -319,32 +325,46 @@ export default function BorrowManagementView() {
                   >
                     {r.fineAmount ? r.fineAmount.toLocaleString('vi-VN') + ' đ' : '0 đ'}
                   </td>
-                  <td style={{ textAlign: 'right' }}>
-                    {r.status === 'PENDING' && (
+                  <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                       <button
-                        className="btn btn-primary"
-                        onClick={() => handleApprove(r.id)}
-                        style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+                        type="button"
+                        className="btn btn-outline"
+                        onClick={() => setDetailRecord(r)}
+                        style={{ padding: '6px 10px', fontSize: '0.75rem' }}
+                        title="Xem chi tiết phiếu mượn"
                       >
-                        <Check size={14} /> Duyệt mượn
+                        <Eye size={14} /> Chi tiết
                       </button>
-                    )}
 
-                    {(r.status === 'BORROWED' || r.status === 'OVERDUE') && (
-                      <button
-                        className="btn btn-success"
-                        onClick={() => setSelectedRecord(r)}
-                        style={{ padding: '6px 12px', fontSize: '0.75rem' }}
-                      >
-                        <RotateCcw size={14} /> Nhận trả sách
-                      </button>
-                    )}
+                      {r.status === 'PENDING' && (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => handleApprove(r.id)}
+                          style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+                        >
+                          <Check size={14} /> Duyệt mượn
+                        </button>
+                      )}
 
-                    {r.status === 'RETURNED' && (
-                      <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: '700' }}>
-                        ✓ Hoàn tất
-                      </span>
-                    )}
+                      {(r.status === 'BORROWED' || r.status === 'OVERDUE') && (
+                        <button
+                          type="button"
+                          className="btn btn-success"
+                          onClick={() => setSelectedRecord(r)}
+                          style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+                        >
+                          <RotateCcw size={14} /> Nhận trả sách
+                        </button>
+                      )}
+
+                      {r.status === 'RETURNED' && (
+                        <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: '700' }}>
+                          ✓ Hoàn tất
+                        </span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -352,6 +372,203 @@ export default function BorrowManagementView() {
           </tbody>
         </table>
       </div>
+
+      {/* Borrow Slip Detail Modal */}
+      {detailRecord && (
+        <div
+          onClick={() => setDetailRecord(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 130,
+            background: 'rgba(15, 23, 42, 0.72)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 560,
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              background: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              borderRadius: 18,
+              border: '1px solid var(--border)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
+              padding: 24,
+              position: 'relative',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setDetailRecord(null)}
+              aria-label="Đóng"
+              style={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-elevated)',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <X size={17} />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+              <div
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 12,
+                  background: 'rgba(201, 33, 39, 0.12)',
+                  color: '#c92127',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <BookMarked size={22} />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                  Chi Tiết Phiếu Mượn #{detailRecord.borrowCode}
+                </h3>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Mã hệ thống: #{detailRecord.id} • Loại:{' '}
+                  <strong>{detailRecord.borrowType === 'EBOOK' ? 'Thuê Ebook số' : 'Mượn sách bản giấy'}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                gap: 12,
+                marginBottom: 16,
+              }}
+            >
+              <div style={{ padding: 12, borderRadius: 12, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <User size={13} /> Độc giả
+                </div>
+                <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>{detailRecord.user?.fullName || '—'}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{detailRecord.user?.email || '—'}</div>
+              </div>
+
+              <div style={{ padding: 12, borderRadius: 12, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <BookOpen size={13} /> Đầu sách
+                </div>
+                <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>{detailRecord.book?.title || '—'}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  Vị trí kệ: {detailRecord.book?.shelfLocation || 'A-01'}
+                </div>
+              </div>
+
+              <div style={{ padding: 12, borderRadius: 12, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <Calendar size={13} /> Thời hạn
+                </div>
+                <div style={{ fontSize: '0.82rem' }}>Ngày mượn: <strong>{detailRecord.borrowDate || '—'}</strong></div>
+                <div style={{ fontSize: '0.82rem', color: detailRecord.status === 'OVERDUE' ? '#dc2626' : '#059669' }}>
+                  Hạn trả: <strong>{detailRecord.dueDate || '—'}</strong>
+                </div>
+                {detailRecord.returnDate && (
+                  <div style={{ fontSize: '0.82rem' }}>Ngày trả thực tế: <strong>{detailRecord.returnDate}</strong></div>
+                )}
+              </div>
+
+              <div style={{ padding: 12, borderRadius: 12, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: 6 }}>
+                  Trạng thái &amp; Phí phạt
+                </div>
+                <div style={{ marginBottom: 6 }}>
+                  <span
+                    className={`badge ${
+                      detailRecord.status === 'BORROWED'
+                        ? 'badge-info'
+                        : detailRecord.status === 'RETURNED'
+                        ? 'badge-success'
+                        : detailRecord.status === 'OVERDUE'
+                        ? 'badge-danger'
+                        : 'badge-warning'
+                    }`}
+                  >
+                    {detailRecord.status === 'BORROWED'
+                      ? 'Đang mượn'
+                      : detailRecord.status === 'RETURNED'
+                      ? 'Đã trả'
+                      : detailRecord.status === 'OVERDUE'
+                      ? 'Quá hạn'
+                      : detailRecord.status === 'PENDING'
+                      ? 'Chờ thanh toán / duyệt'
+                      : detailRecord.status}
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 800, color: detailRecord.fineAmount > 0 ? '#dc2626' : '#059669' }}>
+                  Phí phạt: {detailRecord.fineAmount ? Number(detailRecord.fineAmount).toLocaleString('vi-VN') + ' đ' : '0 đ'}
+                </div>
+              </div>
+            </div>
+
+            {detailRecord.notes && (
+              <div style={{ padding: 12, borderRadius: 12, background: 'var(--bg-elevated)', border: '1px solid var(--border)', marginBottom: 16 }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <FileText size={13} /> Ghi chú &amp; Lịch sử giao dịch
+                </div>
+                <div style={{ fontSize: '0.82rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{detailRecord.notes}</div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+              {detailRecord.status === 'PENDING' && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    const id = detailRecord.id;
+                    setDetailRecord(null);
+                    handleApprove(id);
+                  }}
+                >
+                  <Check size={15} /> Duyệt phiếu mượn
+                </button>
+              )}
+              {(detailRecord.status === 'BORROWED' || detailRecord.status === 'OVERDUE') && (
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={() => {
+                    const rec = detailRecord;
+                    setDetailRecord(null);
+                    setSelectedRecord(rec);
+                  }}
+                >
+                  <RotateCcw size={15} /> Nhận trả sách
+                </button>
+              )}
+              <button type="button" className="btn btn-outline" onClick={() => setDetailRecord(null)}>
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Return Book Modal */}
       {selectedRecord && (
