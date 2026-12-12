@@ -12,6 +12,10 @@ import {
   Download,
   BookOpen,
   Tablet,
+  Eye,
+  X,
+  Copy,
+  Printer,
 } from 'lucide-react';
 import { graphqlQuery } from '../services/api';
 import { GET_MY_BORROWINGS, RENEW_BORROW } from '../services/graphqlQueries';
@@ -25,6 +29,7 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
   const [loading, setLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [selectedSlip, setSelectedSlip] = useState(null);
 
   useEffect(() => {
     loadMyBorrowings();
@@ -295,7 +300,13 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
               const payAmt = computePayAmount();
 
               return (
-                <div key={rec.id} className="st-card" style={{ padding: 16 }}>
+                <div
+                  key={rec.id}
+                  className="st-card"
+                  style={{ padding: 16, cursor: 'pointer', transition: 'box-shadow 150ms ease' }}
+                  onClick={() => setSelectedSlip(rec)}
+                  title="Bấm để xem chi tiết phiếu & mã QR nhận sách"
+                >
                   {/* Order Top Row */}
                   <div
                     style={{
@@ -443,7 +454,19 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                         </div>
                       )}
 
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <div
+                        style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          className="st-btn st-btn-outline"
+                          style={{ padding: '7px 12px', fontSize: '0.8rem' }}
+                          onClick={() => setSelectedSlip(rec)}
+                          title="Xem chi tiết phiếu & mã QR nhận sách tại quầy"
+                        >
+                          <Eye size={14} /> Chi tiết phiếu
+                        </button>
                         {isEbook && rec.status === 'BORROWED' && !isRecordOverdue(rec) && onReadEbook && (
                           <button
                             type="button"
@@ -496,6 +519,226 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
           </div>
         )}
       </div>
+
+      {/* Customer Borrow Slip Detail & Pickup QR Modal */}
+      {selectedSlip && (() => {
+        const slip = selectedSlip;
+        const slipIsEbook = slip.borrowType === 'EBOOK';
+        const slipMeta = statusMeta(slip);
+        const slipCode = slip.borrowCode || `PM-${slip.id}`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(slipCode)}`;
+        return (
+          <div
+            onClick={() => setSelectedSlip(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 140,
+              background: 'rgba(15, 23, 42, 0.72)',
+              backdropFilter: 'blur(6px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16,
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: 500,
+                maxHeight: '92vh',
+                overflowY: 'auto',
+                background: 'var(--bg-card)',
+                color: 'var(--text-main)',
+                borderRadius: 18,
+                border: '1px solid var(--border)',
+                boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
+                padding: 24,
+                position: 'relative',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedSlip(null)}
+                aria-label="Đóng"
+                style={{
+                  position: 'absolute',
+                  top: 16,
+                  right: 16,
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <X size={17} />
+              </button>
+
+              <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    background: slipMeta.bg,
+                    color: slipMeta.color,
+                    padding: '4px 12px',
+                    borderRadius: 999,
+                    fontSize: '0.76rem',
+                    fontWeight: 800,
+                    marginBottom: 8,
+                  }}
+                >
+                  {slipMeta.label}
+                </span>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900 }}>
+                  {slipIsEbook ? 'Chi Tiết Phiếu Thuê Ebook' : 'Phiếu Nhận Sách Điện Tử'}
+                </h3>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                  {slipIsEbook
+                    ? 'Tài liệu số đã kích hoạt trong tài khoản của bạn'
+                    : 'Xuất trình mã QR hoặc mã phiếu này tại quầy để nhận sách bản giấy'}
+                </div>
+              </div>
+
+              {/* Pickup QR Code Box */}
+              <div
+                style={{
+                  background: '#ffffff',
+                  border: '1px dashed #cbd5e1',
+                  borderRadius: 14,
+                  padding: '16px 14px',
+                  textAlign: 'center',
+                  marginBottom: 16,
+                  color: '#0f172a',
+                }}
+              >
+                <img
+                  src={qrImgUrl}
+                  alt={`QR ${slipCode}`}
+                  style={{ width: 156, height: 156, display: 'block', margin: '0 auto 10px', borderRadius: 8 }}
+                />
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <strong style={{ fontSize: '1.05rem', fontFamily: 'var(--font-mono)', color: '#c92127', letterSpacing: '0.04em' }}>
+                    #{slipCode}
+                  </strong>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(slipCode);
+                      showToast(`Đã sao chép mã phiếu ${slipCode}`, 'success', 2000);
+                    }}
+                    style={{
+                      border: '1px solid #e2e8f0',
+                      background: '#f8fafc',
+                      color: '#334155',
+                      borderRadius: 6,
+                      padding: '3px 8px',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    <Copy size={12} /> Copy
+                  </button>
+                </div>
+              </div>
+
+              {/* Book & Slip Details */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                  padding: 14,
+                  borderRadius: 12,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.84rem',
+                  marginBottom: 16,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Độc giả</span>
+                  <strong style={{ textAlign: 'right' }}>{user?.fullName || user?.email}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Tác phẩm</span>
+                  <strong style={{ textAlign: 'right' }}>{slip.book?.title}</strong>
+                </div>
+                {!slipIsEbook && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Vị trí kệ sách</span>
+                    <strong>{slip.book?.shelfLocation || 'Kệ A-01'}</strong>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Ngày mượn / Hạn trả</span>
+                  <strong>{slip.borrowDate} → {slip.dueDate}</strong>
+                </div>
+                {slip.returnDate && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Ngày hoàn trả</span>
+                    <strong style={{ color: '#059669' }}>{slip.returnDate}</strong>
+                  </div>
+                )}
+                {Number(slip.fineAmount || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Phí phạt chưa nộp</span>
+                    <strong style={{ color: '#c92127' }}>{Number(slip.fineAmount).toLocaleString('vi-VN')}đ</strong>
+                  </div>
+                )}
+                {slip.notes && (
+                  <div style={{ paddingTop: 6, borderTop: '1px solid var(--border)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    <strong>Ghi chú:</strong> {slip.notes}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="st-btn st-btn-outline"
+                  style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+                  onClick={() => window.print()}
+                >
+                  <Printer size={14} /> In phiếu
+                </button>
+                {slipIsEbook && slip.status === 'BORROWED' && !isRecordOverdue(slip) && onReadEbook && (
+                  <button
+                    type="button"
+                    className="st-btn st-btn-red"
+                    style={{ padding: '8px 14px', fontSize: '0.82rem' }}
+                    onClick={() => {
+                      const b = slip.book;
+                      setSelectedSlip(null);
+                      onReadEbook(b);
+                    }}
+                  >
+                    <BookOpen size={14} /> Đọc Ebook ngay
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="st-btn st-btn-red"
+                  style={{ padding: '8px 16px', fontSize: '0.82rem' }}
+                  onClick={() => setSelectedSlip(null)}
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
