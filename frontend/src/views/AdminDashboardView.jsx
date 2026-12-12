@@ -241,32 +241,32 @@ export default function AdminDashboardView({
     {
       group: 'BÁO CÁO & VẬN HÀNH',
       items: [
-        { id: 'overview', label: 'Doanh Thu & CSDL', icon: TrendingUp, tag: 'CSDL', reqPerms: ['OVERVIEW_VIEW'] },
-        { id: 'tasks', label: 'Công Việc & Tiến Độ', icon: ClipboardList, tag: 'TASK', reqPerms: ['TASK_VIEW_OWN', 'TASK_VIEW_ALL'] },
-        { id: 'server', label: 'Máy Chủ Trực Tuyến', icon: Server, tag: 'LIVE', reqPerms: ['SERVER_VIEW'] }
+        { id: 'overview', label: 'Tổng Quan', icon: TrendingUp, tag: 'HOME', reqPerms: ['OVERVIEW_VIEW'] },
+        { id: 'tasks', label: 'Công Việc', icon: ClipboardList, tag: 'TASK', reqPerms: ['TASK_VIEW_OWN', 'TASK_VIEW_ALL'] },
+        { id: 'server', label: 'Máy Chủ', icon: Server, tag: 'LIVE', reqPerms: ['SERVER_VIEW'] }
       ]
     },
     {
       group: 'QUẢN LÝ DỮ LIỆU & NHÂN SỰ',
       items: [
-        { id: 'books', label: 'Quản Lý Toàn Bộ Sách', icon: BookOpen, tag: 'ALL', reqPerms: ['BOOK_EDIT', 'BOOK_DELETE'] },
-        { id: 'borrows', label: 'Quản Lý Mượn Trả', icon: Clock, tag: 'RENT', reqPerms: ['BORROW_VIEW', 'BORROW_APPROVE'] },
-        { id: 'payments', label: 'Lịch Sử Thanh Toán', icon: CreditCard, tag: 'BILL', reqPerms: ['PAYMENT_VIEW'] },
-        { id: 'users', label: 'Quản Lý Tài Khoản', icon: Users, tag: 'ACCOUNT', reqPerms: ['USER_RBAC'] },
-        { id: 'rbac', label: 'Ma Trận Phân Quyền', icon: Shield, tag: 'RBAC', reqPerms: ['USER_RBAC'] }
+        { id: 'books', label: 'Kho Sách', icon: BookOpen, tag: 'BOOK', reqPerms: ['BOOK_EDIT', 'BOOK_DELETE'] },
+        { id: 'borrows', label: 'Mượn & Trả', icon: Clock, tag: 'RENT', reqPerms: ['BORROW_VIEW', 'BORROW_APPROVE'] },
+        { id: 'payments', label: 'Lịch Sử Giao Dịch', icon: CreditCard, tag: 'BILL', reqPerms: ['PAYMENT_VIEW'] },
+        { id: 'users', label: 'Tài Khoản', icon: Users, tag: 'USER', reqPerms: ['USER_RBAC'] },
+        { id: 'rbac', label: 'Phân Quyền', icon: Shield, tag: 'RBAC', reqPerms: ['USER_RBAC'] }
       ]
     },
     {
       group: 'CẤU HÌNH HỆ THỐNG',
       items: [
-        { id: 'popup', label: 'Quản Lý Popup & Bản Tin', icon: Bell, tag: 'POPUP', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
-        { id: 'flashsale', label: 'Quản Lý Flash Sale', icon: Flame, tag: 'SALE', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
-        { id: 'branding', label: 'Nhận Diện & Thương Hiệu', icon: Globe, tag: 'SYS', reqPerms: ['SYSTEM_SETTINGS'] },
-        { id: 'gemini', label: 'Trợ Lý Thủ Thư AI', icon: Sparkles, tag: 'AI', reqPerms: ['SYSTEM_SETTINGS'] },
-        { id: 'oauth', label: 'Xác Thực OAuth (Google & FB)', icon: Key, tag: 'AUTH', reqPerms: ['SYSTEM_SETTINGS'] },
-        { id: 'database', label: 'Cơ Sở Dữ Liệu (5 DBs)', icon: Database, tag: 'DB', reqPerms: ['SYSTEM_SETTINGS'] },
-        { id: 'payment', label: 'Cổng Thanh Toán (VNPay & SePay)', icon: CreditCard, tag: 'PAY', reqPerms: ['SYSTEM_SETTINGS'] },
-        { id: 'cloudflare', label: 'Cloudflare & Media CDN', icon: Cloud, tag: 'CDN', reqPerms: ['SYSTEM_SETTINGS'] }
+        { id: 'popup', label: 'Popup & Bản Tin', icon: Bell, tag: 'POPUP', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
+        { id: 'flashsale', label: 'Flash Sale', icon: Flame, tag: 'SALE', reqPerms: ['POPUP_MANAGE', 'SYSTEM_SETTINGS'] },
+        { id: 'branding', label: 'Thương Hiệu', icon: Globe, tag: 'SYS', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'gemini', label: 'Trợ Lý AI', icon: Sparkles, tag: 'AI', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'oauth', label: 'Đăng Nhập OAuth', icon: Key, tag: 'AUTH', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'database', label: 'Cơ Sở Dữ Liệu', icon: Database, tag: 'DB', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'payment', label: 'Cổng Thanh Toán', icon: CreditCard, tag: 'PAY', reqPerms: ['SYSTEM_SETTINGS'] },
+        { id: 'cloudflare', label: 'Cloudflare CDN', icon: Cloud, tag: 'CDN', reqPerms: ['SYSTEM_SETTINGS'] }
       ]
     }
   ];

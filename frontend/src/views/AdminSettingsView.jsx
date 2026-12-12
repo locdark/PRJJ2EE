@@ -1957,7 +1957,7 @@ export default function AdminSettingsView({
               <input 
                 type="password" 
                 className="input-field" 
-                name="cloudflareApiKey" 
+                name="cloudflareApiKey" autoComplete="new-password" 
                 value={form.cloudflareApiKey} 
                 onChange={handleChange} 
                 placeholder="clf_api_token_..."
@@ -1971,7 +1971,7 @@ export default function AdminSettingsView({
               <input 
                 type="text" 
                 className="input-field" 
-                name="cloudflareZoneId" 
+                name="cloudflareZoneId" autoComplete="off" 
                 value={form.cloudflareZoneId} 
                 onChange={handleChange} 
                 placeholder="zone_id_001..."
@@ -1986,7 +1986,7 @@ export default function AdminSettingsView({
             <input 
               type="email" 
               className="input-field" 
-              name="cloudflareAccountEmail" 
+              name="cloudflareAccountEmail" autoComplete="off" 
               value={form.cloudflareAccountEmail} 
               onChange={handleChange} 
             />
