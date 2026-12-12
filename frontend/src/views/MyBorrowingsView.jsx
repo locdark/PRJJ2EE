@@ -299,13 +299,25 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
               };
               const payAmt = computePayAmount();
 
+              const canReadEbookDirectly =
+                isEbook && rec.status === 'BORROWED' && !isRecordOverdue(rec) && onReadEbook;
+
               return (
                 <div
                   key={rec.id}
                   className="st-card"
                   style={{ padding: 16, cursor: 'pointer', transition: 'box-shadow 150ms ease' }}
-                  onClick={() => setSelectedSlip(rec)}
-                  title="Bấm để xem chi tiết phiếu & mã QR nhận sách"
+                  onClick={() => {
+                    if (canReadEbookDirectly) onReadEbook(rec.book);
+                    else if (!isEbook) setSelectedSlip(rec);
+                  }}
+                  title={
+                    canReadEbookDirectly
+                      ? 'Bấm để mở đọc Ebook ngay'
+                      : isEbook
+                      ? 'Thanh toán SePay để mở khóa đọc Ebook ngay'
+                      : 'Bấm để xem chi tiết phiếu & mã QR nhận sách'
+                  }
                 >
                   {/* Order Top Row */}
                   <div
@@ -458,15 +470,17 @@ export default function MyBorrowingsView({ user, onPayFine, onReadEbook }) {
                         style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          type="button"
-                          className="st-btn st-btn-outline"
-                          style={{ padding: '7px 12px', fontSize: '0.8rem' }}
-                          onClick={() => setSelectedSlip(rec)}
-                          title="Xem chi tiết phiếu & mã QR nhận sách tại quầy"
-                        >
-                          <Eye size={14} /> Chi tiết phiếu
-                        </button>
+                        {!isEbook && (
+                          <button
+                            type="button"
+                            className="st-btn st-btn-outline"
+                            style={{ padding: '7px 12px', fontSize: '0.8rem' }}
+                            onClick={() => setSelectedSlip(rec)}
+                            title="Xem chi tiết phiếu & mã QR nhận sách tại quầy"
+                          >
+                            <Eye size={14} /> Chi tiết phiếu
+                          </button>
+                        )}
                         {isEbook && rec.status === 'BORROWED' && !isRecordOverdue(rec) && onReadEbook && (
                           <button
                             type="button"
