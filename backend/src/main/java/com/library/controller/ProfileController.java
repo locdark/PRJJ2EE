@@ -199,13 +199,14 @@ public class ProfileController {
             throw new IllegalArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.");
         }
 
-        boolean isGoogleNoLocalPass = "GOOGLE".equalsIgnoreCase(current.getProvider())
-                && (current.getPassword() == null || current.getPassword().isBlank());
-        if (!isGoogleNoLocalPass) {
-            if (currentPassword.isBlank() || current.getPassword() == null
-                    || !passwordEncoder.matches(currentPassword, current.getPassword())) {
-                throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác!");
-            }
+        String provider = current.getProvider() != null ? current.getProvider().toUpperCase() : "LOCAL";
+        if ("GOOGLE".equals(provider) || "FACEBOOK".equals(provider)) {
+            throw new IllegalArgumentException("Tài khoản đăng nhập qua " + provider + " OAuth 2.0 không sử dụng mật khẩu nội bộ. Vui lòng quản lý mật khẩu trực tiếp tại tài khoản " + provider + " của bạn.");
+        }
+
+        if (currentPassword.isBlank() || current.getPassword() == null
+                || !passwordEncoder.matches(currentPassword, current.getPassword())) {
+            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác!");
         }
 
         current.setPassword(passwordEncoder.encode(newPassword));

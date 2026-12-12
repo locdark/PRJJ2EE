@@ -528,6 +528,35 @@ export default function ProfileModal({ isOpen, onClose, user, onProfileUpdated }
                 {saving ? 'Đang lưu hồ sơ...' : 'Lưu Thông Tin Cá Nhân'}
               </button>
             </form>
+          ) : provider === 'GOOGLE' || provider === 'FACEBOOK' ? (
+            <div
+              style={{
+                padding: '22px 18px',
+                borderRadius: 12,
+                border: '1px solid var(--border)',
+                background: 'var(--bg-elevated)',
+                textAlign: 'center',
+              }}
+            >
+              <ShieldCheck size={34} color="var(--primary-text)" style={{ marginBottom: 10 }} />
+              <h4 style={{ margin: '0 0 8px', fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                Tài khoản liên kết {provider === 'GOOGLE' ? 'Google OAuth 2.0' : 'Facebook OAuth'}
+              </h4>
+              <p style={{ margin: '0 0 14px', fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
+                SmartLibrary không lưu mật khẩu {provider === 'GOOGLE' ? 'Gmail' : 'Facebook'} của bạn. Mọi thay đổi mật khẩu và bảo mật 2 lớp được quản lý trực tiếp tại nhà cung cấp đăng nhập.
+              </p>
+              {provider === 'GOOGLE' && (
+                <a
+                  href="https://myaccount.google.com/security"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', padding: '9px 16px', fontSize: '0.84rem' }}
+                >
+                  <ShieldCheck size={15} /> Quản lý bảo mật trên Google Account
+                </a>
+              )}
+            </div>
           ) : (
             <form onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
